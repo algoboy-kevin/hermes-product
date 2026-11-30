@@ -4,8 +4,7 @@ statement: The desktop page shall show requirements, acceptance criteria, specs 
 rationale: Delivered requirement of the hermes-product PRD (DOC3), built by the HP cards and covered by tests on main; origin derived/import, not individually owner-ruled (HP-33 adds the origin field).
 priority: should
 phase: v1.1
-state: in_progress
-state_reason: evidence does not resolve in this repo
+state: done
 features:
 - F11
 needs: []
@@ -13,17 +12,17 @@ blocked: false
 criteria:
 - id: R18.1
   text: Given Requirements, Acceptance, Specs or Docs, when opened, then the default view is cards (not a timeline) showing id, title, a status chip, a one-line summary and link counts, and clicking a card opens a detail panel.
-  state: not_run
-  evidence: ''
+  state: waived
+  evidence: "\"- R18 card views by state: owner accepted the card views and status tabs in the running app on 2026-11-25 (card HP-34), pinned by tests/ui/esm-render.mjs session A.\" -- docs/reviews/REV1-owner-acceptance-desktop-page.md:28"
   evidence_level: staging
 - id: R18.2
   text: Given a card view, when opened, then status tabs show All plus one tab per state with counts; All lists cards sorted by workflow state order and then id; choosing a state shows only that state's cards; the counts sum to the total.
-  state: not_run
-  evidence: ''
+  state: waived
+  evidence: "\"- R18 card views by state: owner accepted the card views and status tabs in the running app on 2026-11-25 (card HP-34), pinned by tests/ui/esm-render.mjs session A.\" -- docs/reviews/REV1-owner-acceptance-desktop-page.md:28"
   evidence_level: staging
 - id: R18.3
   text: Given Features, when opened, then a Cards
-  state: not_run
-  evidence: ''
+  state: waived
+  evidence: "\"- R18 card views by state: owner accepted the card views and status tabs in the running app on 2026-11-25 (card HP-34), pinned by tests/ui/esm-render.mjs session A.\" -- docs/reviews/REV1-owner-acceptance-desktop-page.md:28"
   evidence_level: staging
 body: ''

@@ -13,7 +13,7 @@ criteria:
 - id: R1.1
   text: Given no project, when a project `shop` is added, then it exists and an R1 created in it is `R1` only in that project.
   state: passed
-  evidence: '"assert store.next_id(con, "other", "R") == 1" -- tests/test_project_cli.py:64'
+  evidence: "\"assert store.next_id(con, \"other\", \"R\") == 1            # per-project counter\" -- tests/test_project_cli.py:64"
   evidence_level: unit
 - id: R1.2
   text: Given two projects, when each adds a requirement, then both are `R1` and neither can link to the other's.

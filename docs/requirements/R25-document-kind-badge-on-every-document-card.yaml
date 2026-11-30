@@ -4,8 +4,7 @@ statement: When a document card is shown, the system shall display the document'
 rationale: The Docs deck showed one badge (PRD); every other document kind was indistinguishable on its card, so the owner could not see at a glance whether a document was a spec, a runbook or a release note.
 priority: should
 phase: v0.1
-state: in_progress
-state_reason: evidence does not resolve in this repo
+state: done
 features:
 - F11
 needs: []
@@ -13,13 +12,13 @@ blocked: false
 criteria:
 - id: R25.1
   text: 'Given any document card in the Docs deck, when it renders, then it shows a kind badge in the same pill as the state chip (same radius, padding, font size and 6 px dot) labelled with the document''s kind, and the PRD badge keeps its PRD label and yellow #eab308.'
-  state: not_run
-  evidence: ''
+  state: waived
+  evidence: "\"- R25 document kind badge: labels, colours and the pill are pinned by tests/ui/core.test.mjs (kindBadge) and tests/ui/esm-render.mjs, and the owner accepted the rendering on 2026-11-25.\" -- docs/reviews/REV1-owner-acceptance-desktop-page.md:30"
   evidence_level: staging
 - id: R25.2
   text: 'Given the badge, when the page renders, then no badge appears on non-document cards, no new control or write path is added, and the view buttons, status tabs and kind filter behave exactly as before: the pre-existing UI checks pass unmodified.'
-  state: not_run
-  evidence: ''
+  state: waived
+  evidence: "\"- R25 document kind badge: labels, colours and the pill are pinned by tests/ui/core.test.mjs (kindBadge) and tests/ui/esm-render.mjs, and the owner accepted the rendering on 2026-11-25.\" -- docs/reviews/REV1-owner-acceptance-desktop-page.md:30"
   evidence_level: staging
 body: |
   ## Notes
