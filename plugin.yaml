@@ -1,6 +1,6 @@
 name: product
 version: 0.1.0
-description: "Product knowledge for a project — requirements, acceptance criteria, features, specs and supporting documents as linked entries (R#/A#/F#/S#/DOC#) behind a compact `hermes product` CLI."
+description: "A Hermes desktop page over a project's product model: requirements, acceptance criteria, features, specs and documents read from `david --json`. The plugin holds no product state and ships no CLI and no agent tools — david is the terminal surface."
 author: kevin
 kind: standalone
 requires_hermes: ">=0.21.5"
@@ -8,14 +8,5 @@ platforms:
   - macos
   - linux
   - windows
-provides_tools:
-  - product_show
-  - product_trace
-  - product_next
-  - product_lint
-  - product_list
+provides_tools: []
 provides_hooks: []
-# Core Hermes already pins ruamel.yaml 0.18.16; the plugin needs round-trip YAML so
-# hand edits and comments survive a write. Floor + upper bound, per catalog policy.
-python_dependencies:
-  - "ruamel.yaml>=0.18,<0.19"
