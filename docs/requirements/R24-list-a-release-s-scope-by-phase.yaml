@@ -1,0 +1,21 @@
+id: R24
+title: List a release's scope by phase
+statement: When the owner lists requirements or features with a phase option, the system shall show only the entries whose phase equals it.
+rationale: 'Owner 2026-11-25: multiple updates go into one release; the phase field is the target label, and nothing could list a release''s scope.'
+priority: should
+phase: v0.1
+state: done
+features:
+- F14
+needs: []
+blocked: false
+criteria:
+- id: R24.1
+  text: Given requirements with phases v0.1 and v0.2, when `list R --phase v0.1` runs, then only the v0.1 ones are listed; given an unknown phase, then nothing is listed and the exit code is 0.
+  state: passed
+  evidence: '"def test_unknown_phase_lists_nothing_and_exits_zero(home: Path, capsys) -> None:" -- tests/test_phase_filter.py:104'
+  evidence_level: unit
+body: |
+  ## Notes
+
+  origin: owner (2026-11-25); kanban HP-36; workflow versioning touch point 1

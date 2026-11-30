@@ -1,0 +1,26 @@
+---
+id: F5
+title: Supporting documents
+layer: core
+state: shipped
+needs:
+- F2
+optional_needs: []
+specs:
+- S1
+- S4
+requirements:
+- R10
+- R19
+paths: []
+blocked: false
+body: ''
+---
+
+## Outcome
+
+Supporting documents, as shipped: serves R10, R19.
+
+## Notes
+
+Target phase (store): v0.1.

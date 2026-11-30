@@ -1,0 +1,20 @@
+id: R5
+title: Compact output
+statement: The system shall print one line per item by default and return detail only on request.
+rationale: Delivered requirement of the hermes-product PRD (DOC3), built by the HP cards and covered by tests on main; origin derived/import, not individually owner-ruled (HP-33 adds the origin field).
+priority: must
+phase: mvp
+state: done
+features:
+- F2
+needs: []
+blocked: false
+criteria:
+- id: R5.1
+  text: Given 20 requirements, when `list R` runs, then output is exactly 20 lines and no entry exceeds one line.
+  state: passed
+  evidence: '"def test_list_r_prints_exactly_one_line_per_requirement(home: Path, capsys) -> None:" -- tests/test_output.py:37'
+  evidence_level: unit
+body: |
+  ## Evidence record
+  - R5.1: tests/test_output.py::test_list_r_prints_exactly_one_line_per_requirement; suite 793 passed at 0d3649c

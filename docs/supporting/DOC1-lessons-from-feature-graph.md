@@ -1,6 +1,12 @@
-# DOC1 Lessons from an earlier feature-graph prototype
-
-`kind: research | status: current | links: PRD#risks, R14, F8, S4`
+---
+id: DOC1
+title: "Lessons from an earlier feature-graph prototype"
+kind: research
+summary: "Findings from building and testing an earlier, narrower prototype (a feature graph with state and links only) that shaped this design: what agents did and did not do, and which documents drifted."
+state: current
+links: []
+body: ""
+---
 
 **Summary.** Findings from building and testing an earlier, narrower prototype (a feature graph with state and links only) that shaped this design: what agents did and did not do, and which documents drifted.
 

@@ -1,0 +1,21 @@
+id: R21
+title: Provenance of requirements, features and specs
+statement: When a requirement, feature or spec is added, the system shall record whether its origin is owner, derived or import, and shall let the owner list by origin.
+rationale: 'Owner 2026-11-25: many specs and requirements he does not remember putting there; the store cannot tell his rulings from agent paraphrases.'
+priority: should
+phase: v0.1
+state: done
+features:
+- F12
+needs: []
+blocked: false
+criteria:
+- id: R21.1
+  text: Given an entry added without an origin option, when listed with an origin filter, then it appears under derived; given an owner ruling flag it appears under owner.
+  state: passed
+  evidence: '"def test_list_origin_filter_and_json_rows(home: Path, con, capsys) -> None:" -- tests/test_origin.py:186'
+  evidence_level: unit
+body: |
+  ## Notes
+
+  origin: owner (2026-11-25); kanban HP-33 t_7ac9ae2f item 1

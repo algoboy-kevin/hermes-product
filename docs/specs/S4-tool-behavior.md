@@ -1,3 +1,15 @@
+---
+id: S4
+title: "Tool behavior (for the LLM)"
+summary: "One line per item by default. Examples:"
+state: implemented
+requirements: ["R2", "R5", "R6", "R7", "R10", "R11", "R14", "R17", "R18", "R20", "R24"]
+needs: []
+paths: []
+blocked: false
+body: ""
+---
+
 # S4 Tool behavior (for the LLM)
 
 `draft | requirements R2,R5,R6,R7,R10,R11,R14,R17,R18 | features F2,F4,F5,F8,F11`

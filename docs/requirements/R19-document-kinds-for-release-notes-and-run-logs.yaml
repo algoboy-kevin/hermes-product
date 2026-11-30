@@ -1,0 +1,21 @@
+id: R19
+title: Document kinds for release notes and run logs
+statement: When a document is added, the system shall accept the kinds release_notes and run_log beside the existing kinds, and shall list them in the refusal message for an unknown kind.
+rationale: 'Owner 2026-11-25: label documents with an enum (release notes, prd, spec, run_log); is_prd only duplicated kind=prd.'
+priority: should
+phase: v0.1
+state: done
+features:
+- F5
+needs: []
+blocked: false
+criteria:
+- id: R19.1
+  text: Given a project, when `add DOC --kind release_notes` and `--kind run_log` run, then both are stored with that kind, and an unknown kind is refused with a message that lists them.
+  state: passed
+  evidence: "\"assert store.get_entity(\"shop\", \"DOC2\")[\"row\"][\"kind\"] == \"run_log\"\" -- tests/test_doc_kinds.py:106"
+  evidence_level: unit
+body: |
+  ## Notes
+
+  origin: owner (2026-11-25); kanban HP-29 t_664140a5; built in commit 6f916a6; recorded after the build (workflow gap, HP-30)

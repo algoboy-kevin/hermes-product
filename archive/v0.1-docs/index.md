@@ -1,3 +1,6 @@
+> **Archived v0.1 aggregate. Do not edit.** Replaced in v1.0.0 by the per-item files under docs/ (requirements/, features/, specs/, supporting/, PRD.md); the item files under `docs/` are the truth.
+> Kept only for history; nothing here is managed by david.
+
 # Index
 
 Registry of every ID. A reference that is not here is broken ([S6](specs/S6-markdown-conventions.md)).

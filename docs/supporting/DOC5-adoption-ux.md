@@ -1,3 +1,13 @@
+---
+id: DOC5
+title: "v-next input: adoption UX and the entity body model"
+kind: design
+summary: "What the first real adoption (the go-mm-driver migration) cost, the ten authoring frictions it exposed, a proposed order of work, and an assessment of the owner's title+description+on-demand-body model with the cases where documents should survive."
+state: current
+links: []
+body: ""
+---
+
 # v-next input: adoption UX and the entity body model
 
 This is draft input for the next version. Nothing here is decided; section 6 lists what needs the

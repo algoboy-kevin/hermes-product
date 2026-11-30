@@ -1,3 +1,6 @@
+> **Archived v0.1 aggregate. Do not edit.** Replaced in v1.0.0 by docs/features/F<n>-*.md; the item files under `docs/` are the truth.
+> Kept only for history; nothing here is managed by david.
+
 # Features
 
 Header: `layer | needs | requirements`. A feature cannot be `in_progress` while a mandatory dependency is `planned` ([S2](specs/S2-status-and-lint.md)).

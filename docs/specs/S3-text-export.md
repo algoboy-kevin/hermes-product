@@ -1,3 +1,15 @@
+---
+id: S3
+title: "Text export and import"
+summary: "Goal: the whole project as plain text that diffs cleanly in git, and a lossless way back."
+state: implemented
+requirements: ["R13"]
+needs: []
+paths: []
+blocked: false
+body: ""
+---
+
 # S3 Text export and import
 
 `draft | requirements R13 | features F6`
