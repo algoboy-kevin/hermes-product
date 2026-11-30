@@ -1,6 +1,6 @@
 name: product
-version: 0.1.0
-description: "A Hermes desktop page over a project's product model: requirements, acceptance criteria, features, specs and documents read from `david --json`. The plugin holds no product state and ships no CLI and no agent tools — david is the terminal surface."
+version: 1.0.0
+description: "A Hermes desktop page over a project's product model, read from `david --json`: requirements, acceptance criteria, features, specs, documents and reviews. It holds no product state between reads and ships no CLI verbs and no agent tools — david is the terminal surface."
 author: kevin
 kind: standalone
 requires_hermes: ">=0.21.5"

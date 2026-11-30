@@ -62,7 +62,27 @@ dc = _load_client()
 
 router = APIRouter()
 PLUGIN = "product"
-VERSION = "0.1.0"
+
+
+def _plugin_version() -> str:
+    """The plugin's version, read from ``plugin.yaml`` — the one file that owns it.
+
+    A literal here meant a version bump could ship a page that reports the last
+    release: /info would answer 0.1.0 while the manifest said 1.0.0 and only a
+    test noticed. Read it instead; an unreadable manifest reports 0.0.0 rather
+    than a plausible lie.
+    """
+    path = Path(__file__).resolve().parent.parent / "plugin.yaml"
+    try:
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.startswith("version:"):
+                return line.split(":", 1)[1].strip().strip("\"'")
+    except OSError:                                        # pragma: no cover
+        pass
+    return "0.0.0"
+
+
+VERSION = _plugin_version()
 
 #: The page's kind names -> david's index kinds (also accept david's own names).
 KIND_CODE = {
