@@ -39,7 +39,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: pip
+          # no `cache: pip`: this repo has no requirements.txt/pyproject.toml,
+          # and setup-python fails hard when the cache key has nothing to hash.
 
       - name: install test dependencies
         run: python -m pip install --upgrade pip pytest fastapi httpx "ruamel.yaml>=0.18,<0.19"
