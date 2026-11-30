@@ -503,3 +503,38 @@ test("bodyPath builds the read-only body route, encoding the ref and the options
     "/project/shop/entry/S1/body?section=A%20%26%20B&max_chars=500")
   assert.equal(core.bodyPath("shop", "DOC12"), "/project/shop/entry/DOC12/body")
 })
+
+// --------------------------------------------------- workspace discovery (HP-54)
+test("the empty state names .david/ and prints the exact david init command", () => {
+  assert.match(core.NO_WORKSPACE.title, /No david workspace/)
+  assert.match(core.NO_WORKSPACE.description, /\.david\/config\.yaml/)
+  assert.equal(core.NO_WORKSPACE.command, "david init")
+  assert.match(core.NO_WORKSPACE.hint, /repository/)
+})
+
+test("the remembered path is a pointer key, not the project slug", () => {
+  assert.equal(core.PATH_KEY, "workspacePath")
+  assert.notEqual(core.PATH_KEY, "project")
+})
+
+test("projectsPath sends a pointer only for a real path, never for a slug", () => {
+  assert.equal(core.projectsPath(""), "/projects")
+  assert.equal(core.projectsPath("shop"), "/projects")
+  assert.equal(core.projectsPath("/Users/kevin/repo"),
+    "/projects?path=%2FUsers%2Fkevin%2Frepo")
+  assert.equal(core.projectsPath("~/Documents/Github/shop"),
+    "/projects?path=~%2FDocuments%2FGithub%2Fshop")
+})
+
+test("openWorkspacePath encodes the folder the user typed", () => {
+  assert.equal(core.openWorkspacePath("/tmp/a repo"),
+    "/workspaces?path=%2Ftmp%2Fa%20repo")
+})
+
+test("workspaceRow normalises /workspaces into a /projects row", () => {
+  assert.deepEqual(
+    core.workspaceRow({ slug: "path-x", name: "X", root: "/tmp/x", active: true }),
+    { slug: "path-x", name: "X", root: "/tmp/x", active: true })
+  assert.deepEqual(core.workspaceRow(null),
+    { slug: "", name: "", root: "", active: false })
+})

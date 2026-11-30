@@ -309,3 +309,86 @@ def test_david_failure_is_shown_not_swallowed(
     assert response.status_code == 502
     assert response.json()["code"] == "broken_graph"
     assert "cycle detected" in response.json()["error"]
+
+
+# ------------------------------- HP-54: opening a workspace by explicit path
+def _outside_workspace(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, schema: int = 1
+) -> Path:
+    """A workspace outside every discovery root, with a fake david on PATH."""
+    root = tmp_path / "not-on-any-root"
+    (root / ".david").mkdir(parents=True)
+    (root / ".david" / "config.yaml").write_text(
+        f'schema_version: {schema}\nslug: "outside"\nname: "Outside"\n', encoding="utf-8")
+    empty = tmp_path / "empty"
+    empty.mkdir(exist_ok=True)
+    monkeypatch.setenv("HERMES_PRODUCT_WORKSPACE_ROOTS", str(empty))
+    monkeypatch.delenv("DAVID_WORKSPACE", raising=False)
+    install_fake_david(tmp_path, monkeypatch, config=data())
+    return root
+
+
+def test_workspaces_route_opens_a_repository_by_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = _outside_workspace(tmp_path, monkeypatch)
+    client = _client()
+    response = client.get("/workspaces", params={"path": str(root)})
+    assert response.status_code == 200, response.text
+    row = response.json()
+    assert row["root"] == str(root) and row["name"] == "Outside" and row["active"] is True
+    assert row["slug"].startswith("path-") and "/" not in row["slug"]
+    # The token resolves on the existing deck routes with no server-side state.
+    entries = client.get("/project/" + row["slug"] + "/entries",
+                         params={"kind": "requirement"})
+    assert entries.status_code == 200, entries.text
+    assert [item["ref"] for item in entries.json()["entries"]] == ["R1", "R2"]
+
+
+def test_workspaces_route_without_config_is_a_typed_error_naming_david_init(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    plain = tmp_path / "plain-repo"
+    plain.mkdir()
+    response = _client().get("/workspaces", params={"path": str(plain)})
+    assert response.status_code == 404
+    body = response.json()
+    assert body["code"] == "no_workspace"
+    assert "david init" in body["error"]
+    assert "david init" in body["fix"]
+    assert body["fix"].endswith("david init")
+
+
+def test_workspaces_route_requires_a_path() -> None:
+    assert _client().get("/workspaces").status_code == 422
+
+
+def test_workspaces_route_keeps_the_newer_schema_gate(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = _outside_workspace(tmp_path, monkeypatch, schema=2)
+    response = _client().get("/workspaces", params={"path": str(root)})
+    assert response.status_code == 500 and response.json()["code"] == "schema_too_new"
+
+
+def test_projects_route_reopens_a_remembered_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = _outside_workspace(tmp_path, monkeypatch)
+    client = _client()
+    rows = client.get("/projects", params={"path": str(root)}).json()["projects"]
+    assert len(rows) == 1
+    assert rows[0]["slug"].startswith("path-") and rows[0]["active"] is True
+    assert client.get("/project/" + rows[0]["slug"] + "/states").status_code == 200
+
+
+def test_a_workspace_that_disappears_is_gone_on_the_next_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = _outside_workspace(tmp_path, monkeypatch)
+    client = _client()
+    first = client.get("/projects", params={"path": str(root)}).json()["projects"]
+    assert len(first) == 1
+    (root / ".david" / "config.yaml").unlink()
+    assert client.get("/projects", params={"path": str(root)}).json()["projects"] == []
+    assert client.get("/project/" + first[0]["slug"] + "/states").status_code == 404

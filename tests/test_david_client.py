@@ -316,3 +316,132 @@ def test_timeout_is_a_typed_error(monkeypatch: pytest.MonkeyPatch) -> None:
     with pytest.raises(dc.DavidError) as raised:
         dc.DavidClient(timeout=1).run("/tmp", "status")
     assert raised.value.code == "timeout"
+
+
+# ---------------------------------------------- HP-54: defaults and path tokens
+def _workspace_at(parent: Path, name: str, slug: str, *, schema: int = 1) -> Path:
+    root = parent / name
+    (root / ".david").mkdir(parents=True)
+    (root / ".david" / "config.yaml").write_text(
+        f'schema_version: {schema}\nslug: "{slug}"\nname: "{slug}"\n', encoding="utf-8")
+    return root
+
+
+def test_default_roots_are_cwd_git_root_and_github(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    home = tmp_path / "home"
+    (home / "Documents" / "Github").mkdir(parents=True)
+    cwd = tmp_path / "elsewhere"
+    cwd.mkdir()
+    gitroot = tmp_path / "gitroot"
+    github = home / "Documents" / "Github"
+    _workspace_at(github, "gh-repo", "gh")
+    _workspace_at(cwd, "local-repo", "local")
+    _workspace_at(gitroot, "git-repo", "git")
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.delenv("DAVID_WORKSPACE", raising=False)
+    monkeypatch.delenv("HERMES_PRODUCT_WORKSPACE_ROOTS", raising=False)
+    monkeypatch.setattr(dc, "_git_root", lambda _start: gitroot)
+    monkeypatch.chdir(cwd)
+    assert dc.default_roots() == [cwd, gitroot, github]
+    assert [w.slug for w in dc.discover_all()] == ["gh", "git", "local"]
+
+
+def test_absent_github_folder_is_skipped_silently(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    home = tmp_path / "home"
+    home.mkdir()
+    cwd = tmp_path / "work"
+    cwd.mkdir()
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setattr(dc, "_git_root", lambda _start: None)
+    monkeypatch.chdir(cwd)
+    assert dc.default_roots() == [cwd]
+    assert dc.discover_all() == []
+
+
+def test_discovery_never_follows_symlinks(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    roots = tmp_path / "roots"
+    roots.mkdir()
+    _workspace_at(roots, "real", "real")
+    outside = _workspace_at(tmp_path, "outside", "linked")
+    (roots / "linked").symlink_to(outside, target_is_directory=True)
+    monkeypatch.setenv("HERMES_PRODUCT_WORKSPACE_ROOTS", str(roots))
+    monkeypatch.delenv("DAVID_WORKSPACE", raising=False)
+    assert [w.slug for w in dc.discover_all()] == ["real"]
+
+
+def test_unreadable_root_is_skipped_not_raised(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    locked = tmp_path / "locked"
+    locked.mkdir()
+    good = _workspace_at(tmp_path, "good", "good")
+    real_iterdir = Path.iterdir
+
+    def iterdir(self: Path):
+        if self == locked:
+            raise PermissionError("cannot list that root")
+        return real_iterdir(self)
+
+    monkeypatch.setattr(Path, "iterdir", iterdir)
+    monkeypatch.setenv("HERMES_PRODUCT_WORKSPACE_ROOTS",
+                       os.pathsep.join([str(locked), str(tmp_path)]))
+    monkeypatch.delenv("DAVID_WORKSPACE", raising=False)
+    assert [w.slug for w in dc.discover_all()] == ["good"]
+    assert good.is_dir()
+
+
+def test_broken_workspace_is_not_offered(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    roots = tmp_path / "roots"
+    roots.mkdir()
+    broken = roots / "broken"
+    (broken / ".david").mkdir(parents=True)
+    (broken / ".david" / "config.yaml").write_text('slug: "broken"\n', encoding="utf-8")
+    _workspace_at(roots, "good", "good")
+    monkeypatch.setenv("HERMES_PRODUCT_WORKSPACE_ROOTS", str(roots))
+    monkeypatch.delenv("DAVID_WORKSPACE", raising=False)
+    assert [w.slug for w in dc.discover_all()] == ["good"]
+
+
+def test_newer_schema_among_candidates_is_still_refused_loudly(tmp_path: Path) -> None:
+    roots = tmp_path / "roots"
+    roots.mkdir()
+    _workspace_at(roots, "good", "good")
+    _workspace_at(roots, "future", "future", schema=2)
+    with pytest.raises(dc.SchemaTooNew) as raised:
+        dc.discover_all([roots])
+    assert raised.value.found == 2
+
+
+def test_discovery_does_not_cache_a_removed_workspace(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = _workspace_at(tmp_path, "repo", "shop")
+    monkeypatch.setenv("HERMES_PRODUCT_WORKSPACE_ROOTS", str(tmp_path))
+    monkeypatch.delenv("DAVID_WORKSPACE", raising=False)
+    assert len(dc.discover_all()) == 1
+    (root / ".david" / "config.yaml").unlink()
+    assert dc.discover_all() == []
+
+
+def test_explicit_path_slug_round_trips_without_server_state(tmp_path: Path) -> None:
+    root = tmp_path / "repo with spaces"
+    token = dc.workspace_slug(root)
+    assert token.startswith("path-") and "/" not in token
+    assert dc.slug_path(token) == root.resolve()
+    assert dc.slug_path("shop") is None
+    assert dc.slug_path("path-!!!") is None
+
+
+def test_no_workspace_error_names_the_exact_command(tmp_path: Path) -> None:
+    with pytest.raises(dc.NoWorkspace) as raised:
+        dc.read_workspace(tmp_path / "plain")
+    assert "david init" in str(raised.value)
+    assert raised.value.fix.endswith("david init")
