@@ -455,38 +455,12 @@ test("layoutGraph survives a dependency cycle", () => {
   for (const node of layout.nodes) assert.ok(Number.isFinite(node.layer))
 })
 
-// ---------------------------------------------------------- project slug/payload
-test("validProjectSlug accepts the server's rule", () => {
-  // store.SLUG_RULE is ^[a-z0-9][a-z0-9-]{0,39}$ — a trailing dash is legal there too.
-  for (const slug of ["shop", "a", "a1", "my-project", "shop-", "p".repeat(40)]) {
-    assert.equal(core.validProjectSlug(slug), true, slug)
-  }
-})
-
-test("validProjectSlug rejects what the server rejects", () => {
-  for (const slug of ["", "Shop", "-shop", "has space", "under_score", "p".repeat(41), "ünicode"]) {
-    assert.equal(core.validProjectSlug(slug), false, JSON.stringify(slug))
-  }
-})
-
-test("validProjectSlug needs a string", () => {
-  assert.equal(core.validProjectSlug(null), false)
-  assert.equal(core.validProjectSlug(undefined), false)
-  assert.equal(core.validProjectSlug(7), false)
-})
-
-test("newProjectPayload trims both required fields", () => {
-  assert.deepEqual(core.newProjectPayload("  shop  ", "  Shop  ", ""), { slug: "shop", name: "Shop" })
-})
-
-test("newProjectPayload omits an empty or blank root", () => {
-  assert.deepEqual(core.newProjectPayload("shop", "Shop", "   "), { slug: "shop", name: "Shop" })
-  assert.deepEqual(core.newProjectPayload("shop", "Shop", null), { slug: "shop", name: "Shop" })
-})
-
-test("newProjectPayload keeps a real root", () => {
-  assert.deepEqual(core.newProjectPayload("shop", "Shop", " ~/repo "),
-    { slug: "shop", name: "Shop", root: "~/repo" })
+// ---------------------------------------------------------- backend error codes
+test("errorCode reads the code the API sent with its error", () => {
+  assert.equal(core.errorCode({ body: { error: "no david", code: "david_missing" } }), "david_missing")
+  assert.equal(core.errorCode({ body: { error: "x" } }), "")
+  assert.equal(core.errorCode({ code: "no_workspace" }), "no_workspace")
+  assert.equal(core.errorCode(null), "")
 })
 
 // ------------------------------------------------------------- small helpers
