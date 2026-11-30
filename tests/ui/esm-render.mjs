@@ -377,7 +377,7 @@ const shopDeck = () => ({
     [3, "implemented", "Totals"]
   ]),
   doc: entriesOf("doc", [
-    [1, "current", "Webhook flow", { pinned: true }],
+    [1, "current", "Webhook flow"],
     [2, "current", "Product brief", { is_prd: true }],
     [3, "superseded", "Old design"]
   ])
@@ -432,7 +432,7 @@ const detailFor = (ref, kind) => ({
     { at: "2026-11-20T09:00:00Z", change: "status: draft", reason: null },
     { at: "2026-11-19T09:00:00Z", change: "created", reason: "initial" }
   ],
-  command: "hermes product set " + ref + " key=value"
+  command: "david show " + ref + " --body"
 })
 
 // --------------------------------------------------------------------------- fake host
@@ -447,6 +447,7 @@ function fakeServer(options = {}) {
     remembered: options.remembered !== undefined ? options.remembered : "shop",
     calls: [],
     failProjects: options.failProjects || "",
+    failProjectsCode: options.failProjectsCode || "",
     duplicateSlug: options.duplicateSlug || "",
     decks: options.realDecks && REAL.lists
       ? { shop: { ...shopDeck(), doc: REAL.lists.doc }, mobile: mobileDeck() }
@@ -461,8 +462,11 @@ function fakeServer(options = {}) {
     rest: (path, opts) => {
       const method = (opts && opts.method) || "GET"
       state.calls.push({ path, method, body: opts && opts.body })
+      const projectFailure = () => Object.assign(new Error(state.failProjects), {
+        body: { error: state.failProjects, code: state.failProjectsCode }
+      })
       if (path === "/projects" && method === "POST") {
-        if (state.failProjects) return Promise.reject(new Error(state.failProjects))
+        if (state.failProjects) return Promise.reject(projectFailure())
         const body = JSON.parse(opts.body)
         if (state.duplicateSlug && state.duplicateSlug === body.slug) {
           return Promise.reject(Object.assign(
@@ -476,7 +480,7 @@ function fakeServer(options = {}) {
         return Promise.resolve(created)
       }
       if (path === "/projects") {
-        if (state.failProjects) return Promise.reject(new Error(state.failProjects))
+        if (state.failProjects) return Promise.reject(projectFailure())
         return Promise.resolve({ projects: state.projects })
       }
       let found = /^\/project\/([^/]+)\/prd$/.exec(path)
@@ -659,29 +663,22 @@ check(cardRefs().every((ref) => ref.startsWith("DOC")), "A28: the landing view l
 check(matches("/project/shop/prd").length === 0, "A28: the retired PRD route is not fetched")
 check(tabs().length > 0, "A28: the Docs view carries its status tabs (current|superseded)")
 
-// -- the two doc flags on a card ------------------------------------------------
+// -- the doc kind badge on a card ------------------------------------------------
 const byTestId = (id) => all((node) => node && node.props && node.props["data-testid"] === id)
 const hasTestId = (json, id) => json.includes('"data-testid":"' + id + '"')
-const pinNodes = byTestId("card-pin")
-check(pinNodes.length === 1, "flags: exactly one card is pinned (got " + pinNodes.length + ")")
-check(String(pinNodes[0].props.className || "").includes("absolute")
-  && String(pinNodes[0].props.className || "").includes("right-"),
-  "flags: the pin sits in the card's top-right corner")
+// david has no pin flag: the store's pin control is gone, not faked.
+check(byTestId("card-pin").length === 0 && byTestId("card-pin-off").length === 0,
+  "flags: no pin control — the store-only flag no longer exists")
 const prdNodes = byTestId("card-prd")
 check(prdNodes.length === 1 && text(prdNodes[0]).trim() === "prd",
   "flags: one card carries a prd badge (got " + prdNodes.length + ")")
 check(String((prdNodes[0].props.style || {}).color || "").toLowerCase() === "#eab308",
   "flags: the PRD badge is yellow")
 const docCard = (ref) => JSON.stringify(cards().find((node) => node.props["data-ref"] === ref) || {})
-check(cardRefs()[0] === "DOC2" && cardRefs()[1] === "DOC1"
-  && cardRefs().indexOf("DOC2") < cardRefs().indexOf("DOC3"),
-  "flags: the PRD sorts first, then the pinned document, ahead of the rest (got " + cardRefs().join(",") + ")")
-check(hasTestId(docCard("DOC1"), "card-pin") && !hasTestId(docCard("DOC1"), "card-prd"),
-  "flags: DOC1 is pinned and is not the PRD")
-check(hasTestId(docCard("DOC2"), "card-prd") && !hasTestId(docCard("DOC2"), "card-pin"),
-  "flags: DOC2 is the PRD and is not pinned")
-check(!hasTestId(docCard("DOC3"), "card-pin") && !hasTestId(docCard("DOC3"), "card-prd"),
-  "flags: a plain document carries neither")
+check(cardRefs()[0] === "DOC2" && cardRefs().indexOf("DOC2") < cardRefs().indexOf("DOC3"),
+  "flags: the PRD sorts ahead of the rest (got " + cardRefs().join(",") + ")")
+check(hasTestId(docCard("DOC2"), "card-prd") && !hasTestId(docCard("DOC1"), "card-prd"),
+  "flags: DOC2 is the PRD; a plain document carries no badge")
 
 // -- focus-bar tallies: the capabilities-tab shape -----------------------------
 const tallies = () => byId("focus-count").map((node) => node.props["data-view"] + "=" + node.props["data-count"])
@@ -737,7 +734,7 @@ check(text(firstCard).includes("R1") && text(firstCard).includes("Pay by card"),
   "A30: a card carries its ref and title")
 check(text(firstCard).includes("draft"), "A30: a card carries its status")
 check(text(firstCard).includes("summary of Pay by card"), "A30: a card carries its one-line summary")
-check(text(firstCard).includes("F 1") && text(firstCard).includes("A 2"),
+check(text(firstCard).includes("F 1") && text(firstCard).includes("C 2"),
   "A30: a card carries the link counts that are non-zero")
 check(!text(firstCard).includes("A 0"), "A30: a zero link count is not drawn")
 
@@ -770,13 +767,11 @@ check(one("detail-panel") !== undefined, "A30: clicking a card opens the detail 
 const panelText = text(one("detail-panel"))
 check(panelText.includes("Pay by card"), "A30: the detail names the entry")
 check(panelText.includes("A buyer can pay by card at checkout"), "A30: the detail shows the fields")
-check(panelText.includes("Webhook flow"), "A30: the detail lists the linked document")
 // The API gives a requirement both id lists and two counters (store.links_of); the counters
 // are numbers and used to reach values.map — the page crashed on every requirement card.
 check(panelText.includes("criteria 1/2 passed"), "A30: requirement links show criteria progress")
 check(panelText.includes("F 1") && panelText.includes("S 1"), "A30: link chips use reference prefixes")
-check(panelText.includes("How Stripe webhooks are processed."), "A30: the linked doc shows its summary line")
-check(one("detail-command") !== undefined && text(one("detail-command")).includes("hermes product set R1"),
+check(one("detail-command") !== undefined && text(one("detail-command")).includes("david show R1 --body"),
   "A33: the detail shows the command that edits the entry")
 check(one("copy-command") !== undefined, "A33: the command has a copy affordance")
 check(byId("edit-form").length === 0 && one("detail-panel").props["data-editable"] !== "true",
@@ -827,7 +822,7 @@ check(critical && Number(critical.props.strokeWidth) >= 2, "A32: a critical edge
 await clickNode(byId("graph-node").find((node) => node.props["data-ref"] === "F2"), "select F2")
 noRenderErrors("graph selection")
 check(one("detail-panel") !== undefined, "A32: selecting a node opens the same detail panel")
-check(text(one("detail-panel")).includes("hermes product set F2"), "A32: the node detail shows its command")
+check(text(one("detail-panel")).includes("david show F2 --body"), "A32: the node detail shows its command")
 await click("detail-close")
 check(tabs().length === 5, "A32: the tabs row stays on the graph view")
 await click("mode-cards")
@@ -855,58 +850,16 @@ check(cardRefs().join(",") === "R1" && text(cards()[0]).includes("Mobile login")
 check(calls().slice(beforeSwitch).every((call) => !call.path.startsWith("/project/shop")),
   "A27: the previous project is not queried again after the switch")
 
-// -- A26 New project: success ------------------------------------------------
-await click("new-project")
-check(one("new-project-dialog") !== undefined, "A26: New project opens a dialog")
-await type("slug", "  newproj ")
-await type("name", "  New Project ")
-await click("create-project")
-const posts = calls().filter((call) => call.method === "POST")
-check(posts.length === 1, "A26: one POST /projects (got " + posts.length + ")")
-check(posts[0].path === "/projects", "A26: the write goes to POST /projects")
-const body = JSON.parse(posts[0].body)
-check(body.slug === "newproj" && body.name === "New Project",
-  "A26: the payload is trimmed (got " + posts[0].body + ")")
-check(body.root === undefined, "A26: an empty root is omitted from the payload")
-check(one("new-project-dialog") === undefined, "A26: the dialog closes on success")
-check(text(one("project-switcher")).includes("newproj")
-  || text(one("project-switcher")).includes("New Project"),
-  "A26: the created project is selected")
-check(matches("/project/newproj/entries?kind=doc").length === 1 && matches("/project/newproj/states").length === 1,
-  "A26: the new project opens on its Docs list")
-
-// -- A26 New project: a 400 keeps the dialog open ----------------------------
-server.state.duplicateSlug = "newproj"
-await click("new-project")
-check(one("new-project-dialog") !== undefined, "A26: the header's New project opens the same dialog")
-await type("slug", "newproj")
-await type("name", "Another")
-await click("create-project")
-check(one("new-project-dialog") !== undefined, "A26: a rejected create keeps the dialog open")
-const errorText = text(one("dialog-error"))
-check(errorText.includes("already exists"), "A26: the server's message is shown (got '" + errorText + "')")
-check(server.state.projects.length === 3, "A26: a rejected create adds nothing")
-
-// -- A26 client-side slug check ----------------------------------------------
-await type("slug", "Bad Slug")
-await click("create-project")
-check(one("new-project-dialog") !== undefined, "A26: an invalid slug is refused client-side")
-check(calls().filter((call) => call.method === "POST").length === 2,
-  "A26: the client-side refusal does not reach the backend")
-check(text(one("dialog-error")).length > 0, "A26: the client-side refusal explains itself")
-await click("dialog-cancel")
-
-// -- A33 the only write control ----------------------------------------------
-const writeNodes = writes()
-check(writeNodes.length > 0, "A33: the New project control is marked as the page's write control")
-check(writeNodes.every((node) => text(node).includes("New project") || text(node).includes("New Project")),
-  "A33: every write control is New project")
+// -- no write affordances: david owns the workspace and the item files ----------
+check(one("new-project") === undefined && one("new-project-menu") === undefined,
+  "the New project control is gone: david init creates workspaces")
+check(one("new-project-dialog") === undefined && one("create-project") === undefined,
+  "the New project dialog is gone")
 const writeCalls = calls().filter((call) => call.method !== "GET")
-check(writeCalls.every((call) => call.path === "/projects" && call.method === "POST"),
-  "A33: every non-GET call in the session is POST /projects")
-check(writeCalls.length === 2, "A33: two POSTs, one created a project and one was refused")
+check(writeCalls.length === 0, "every request in the session is a GET (got " + JSON.stringify(writeCalls) + ")")
+check(writes().length === 0, "no control is marked data-write=1")
 check(byId("detail-panel").every((node) => !text(node).includes("Save changes")),
-  "A33: the detail panel has no save control")
+  "the detail panel has no save control")
 
 // =========================================================================== session B
 // -- backend down: ErrorState, never a blank page ----------------------------
@@ -927,19 +880,25 @@ check(matches("/project/mobile/entries?kind=doc").length === 1 && matches("/proj
   "A27: the fallback loads that project's data")
 
 // =========================================================================== session D
-// -- no projects at all: an empty state that carries the New project button ----
+// -- no workspace at all: a plain-language empty state, no create button ---------
 await open({ projects: [] })
-noRenderErrors("no projects")
-check(one("empty-state") !== undefined && text(one("empty-state")).includes("No projects yet"),
-  "an empty store shows an empty state")
-const emptyButton = one("new-project-empty")
-check(emptyButton !== undefined, "the empty state carries the New project button")
-check(emptyButton && emptyButton.props["data-write"] === "1",
-  "A33: the empty state's button is the same write control")
-await click("new-project-empty")
-check(one("new-project-dialog") !== undefined, "A26: and it opens the dialog")
-check(writes().every((node) => text(node).includes("New project")),
-  "A33: with no projects the only write control is still New project")
+noRenderErrors("no workspaces")
+check(one("empty-state") !== undefined && text(one("empty-state")).includes("No david workspace"),
+  "no workspace shows an empty state that names david")
+check(one("new-project-empty") === undefined && writes().length === 0,
+  "the page cannot create a workspace; david init does")
+
+// =========================================================================== session D2
+// -- david missing: a plain-language banner, never an empty deck ----------------
+await open({ failProjects: "david is not installed", failProjectsCode: "david_missing" })
+noRenderErrors("david missing")
+check(one("david-banner") !== undefined, "a missing david shows the banner")
+check(one("david-banner").props["data-code"] === "david_missing",
+  "the banner carries the typed error code")
+check(text(one("david-banner")).includes("install david"),
+  "the banner says what to do in plain language")
+check(focus().length === 5 && one("project-switcher") !== undefined,
+  "the page is not blank: navigation still renders")
 
 // =========================================================================== session E
 // -- entry bodies (schema v2), rendered from the REAL API payloads -----------------
@@ -982,7 +941,7 @@ await clickView("specs")
 await clickNode(cardOf("S1"), "open real S1 (long)")
 await click("body-toggle")
 check(one("body-truncated") !== undefined
-  && text(one("body-truncated")).includes("hermes product show S1 --body --max-chars 100000"),
+  && text(one("body-truncated")).includes("david show S1 --body"),
   "body: a truncated read says how many characters it hid and how to read the rest")
 
 // -- A34 the document modal ----------------------------------------------------
@@ -1007,9 +966,9 @@ check(one("body-text") !== undefined && text(one("body-text")).length > 0,
   "doc: the markdown is on screen without pressing anything")
 check(one("body-toggle") === undefined && one("body-hide") === undefined,
   "doc: the dialog carries no Show/Hide body controls")
-check(!text(one("doc-modal-meta")).includes("No history yet")
-  || text(one("doc-modal-meta")).includes("created"),
-  "doc: the rail shows the entry's own metadata")
+check(text(one("doc-modal-meta")).includes("Run report")
+  && !text(one("doc-modal-meta")).includes("No history yet"),
+  "doc: the rail shows david fields, not a store history table")
 await click("doc-modal-close")
 check(one("doc-modal") === undefined, "doc: the close control dismisses the dialog")
 await clickView("specs")

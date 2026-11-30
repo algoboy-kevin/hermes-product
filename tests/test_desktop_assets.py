@@ -89,7 +89,7 @@ def test_exports_the_pure_core_for_tests() -> None:
     )
     for name in ("VIEWS", "STATE_ORDER", "sortEntries", "tabCounts", "filterByState",
                  "navReducer", "showStatusTabs", "showModeToggle", "layoutGraph",
-                 "validProjectSlug", "newProjectPayload"):
+                 "errorCode", "errorMessage"):
         assert re.search(rf"\b{name}\b", text), f"core is missing {name}"
 
 

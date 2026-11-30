@@ -116,70 +116,60 @@ def test_pin_and_prd_flag_roundtrip(home: Path) -> None:
 
 
 # ------------------------------------------------------------------------ card payload
-def test_the_card_carries_both_flags(home: Path) -> None:
-    pytest.importorskip("fastapi")
-    _seed()
-    store.update_entity("shop", "DOC2", {"pinned": True, "is_prd": True}, reason="flags")
-    client = _client()
+# The store's `pinned` flag is history: david's document card carries `doc_kind`
+# (and `is_prd` derived from it) and nothing can be pinned through this API.
+from test_david_client import install_fake_david, make_workspace, sample_config  # noqa: E402
 
+
+def _david_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, docs: list[dict]):
+    root = make_workspace(tmp_path)
+    config = sample_config()
+    config["items"] = docs
+    install_fake_david(tmp_path, monkeypatch, config=config)
+    monkeypatch.setenv("DAVID_WORKSPACE", str(root))
+    monkeypatch.setenv("HERMES_PRODUCT_WORKSPACE_ROOTS", str(tmp_path / "empty"))
+    return _client()
+
+
+def test_the_card_carries_the_kind_and_no_pin_flag(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    client = _david_client(tmp_path, monkeypatch, [
+        {"ref": "DOC1", "id": 1, "kind": "document", "doc_kind": "prd",
+         "title": "Product brief", "statement": "The PRD.", "status": "current"},
+        {"ref": "DOC2", "id": 2, "kind": "document", "doc_kind": "design",
+         "title": "Webhook flow", "statement": "Webhooks.", "status": "current"},
+    ])
     cards = client.get("/project/shop/entries?kind=doc").json()["entries"]
     by_ref = {card["ref"]: card for card in cards}
-    assert by_ref["DOC2"]["pinned"] is True and by_ref["DOC2"]["is_prd"] is True
-    assert by_ref["DOC1"]["pinned"] is False and by_ref["DOC1"]["is_prd"] is False
-
-    fields = client.get("/project/shop/entry/DOC2").json()["fields"]
-    assert fields["pinned"] is True and fields["is_prd"] is True
-    plain = client.get("/project/shop/entry/DOC1").json()["fields"]
-    assert "pinned" not in plain and "is_prd" not in plain
+    assert by_ref["DOC1"]["is_prd"] is True and by_ref["DOC2"]["is_prd"] is False
+    assert all("pinned" not in card for card in cards)
+    fields = client.get("/project/shop/entry/DOC1").json()["fields"]
+    assert fields["doc_kind"] == "prd" and "pinned" not in fields
 
 
-# --------------------------------------------------------------- pin endpoint + order
-def test_pin_endpoint_toggles_and_reorders(home: Path) -> None:
-    """The page's one write: POST .../pin flips the flag, and the list puts the PRD first,
-    then pinned entries, then the rest."""
-    # The flags are explicit by contract: only create_project(with_prd) and the v4 migration
-    # set them for you, so the PRD here is created flagged and pinned.
-    store.create_project("shop", "Shop")
-    store.create_entity("shop", "doc",
-                        {"title": "Product brief", "kind": "prd", "summary": "The PRD.",
-                         "is_prd": True, "pinned": True})
-    store.create_entity("shop", "doc",
-                        {"title": "Webhook flow", "kind": "design", "summary": "Webhooks."})
-    store.create_entity("shop", "doc",
-                        {"title": "Scratch notes", "kind": "design", "summary": "Notes."})
-    client = _client()
-
-    refs = [row["ref"] for row in client.get("/project/shop/entries", params={"kind": "doc"}).json()["entries"]]
-    assert refs == ["DOC1", "DOC2", "DOC3"]   # PRD first, then id order
-
-    pinned = client.post("/project/shop/entry/DOC3/pin", params={"pinned": "true"})
-    assert pinned.status_code == 200 and pinned.json() == {"ref": "DOC3", "pinned": True}
-
+def test_doc_kind_prd_sorts_first(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    client = _david_client(tmp_path, monkeypatch, [
+        {"ref": "DOC1", "id": 1, "kind": "document", "doc_kind": "design",
+         "title": "Webhook flow", "statement": "x", "status": "current"},
+        {"ref": "DOC2", "id": 2, "kind": "document", "doc_kind": "prd",
+         "title": "Product brief", "statement": "x", "status": "current"},
+        {"ref": "DOC3", "id": 3, "kind": "document", "doc_kind": "design",
+         "title": "Scratch notes", "statement": "x", "status": "current"},
+    ])
     rows = client.get("/project/shop/entries", params={"kind": "doc"}).json()["entries"]
-    assert [row["ref"] for row in rows] == ["DOC1", "DOC3", "DOC2"]
-    assert [row["pinned"] for row in rows] == [True, True, False]
-
-    unpinned = client.post("/project/shop/entry/DOC3/pin", params={"pinned": "false"})
-    assert unpinned.status_code == 200
-    rows = client.get("/project/shop/entries", params={"kind": "doc"}).json()["entries"]
-    assert [row["ref"] for row in rows] == ["DOC1", "DOC2", "DOC3"]
+    # the PRD leads by doc_kind; the rest stay in id order
+    assert [row["ref"] for row in rows] == ["DOC2", "DOC1", "DOC3"]
 
 
-def test_prd_outranks_a_pinned_non_prd(home: Path) -> None:
-    """Priority is PRD, then pinned, then the rest — an unpinned PRD still leads."""
-    store.create_project("shop", "Shop")
-    store.create_entity("shop", "doc",
-                        {"title": "Brief", "kind": "prd", "summary": "x", "is_prd": True, "pinned": True})
-    store.create_entity("shop", "doc", {"title": "Note A", "kind": "design", "summary": "x"})
-    store.update_entity("shop", "DOC2", {"pinned": 1})          # pinned, not the PRD
-    store.update_entity("shop", "DOC1", {"pinned": 0})          # PRD, explicitly unpinned
-
-    rows = _client().get("/project/shop/entries", params={"kind": "doc"}).json()["entries"]
-    assert [row["ref"] for row in rows] == ["DOC1", "DOC2"]
-
-
-def test_pin_unknown_ref_is_400(home: Path) -> None:
-    _seed()
-    response = _client().post("/project/shop/entry/DOC9/pin", params={"pinned": "true"})
-    assert response.status_code == 400
-    assert "error" in response.json()
+def test_no_pin_route_overrides_the_files(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    client = _david_client(tmp_path, monkeypatch, [
+        {"ref": "DOC1", "id": 1, "kind": "document", "doc_kind": "design",
+         "title": "Note", "statement": "x", "status": "current"},
+    ])
+    response = client.post("/project/shop/entry/DOC1/pin", params={"pinned": "true"})
+    assert response.status_code in (404, 405)
