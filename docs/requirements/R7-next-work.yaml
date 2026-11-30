@@ -1,0 +1,20 @@
+id: R7
+title: Next work
+statement: The system shall list the unblocked entries to work on next, ordered by priority and dependency.
+rationale: Delivered requirement of the hermes-product PRD (DOC3), built by the HP cards and covered by tests on main; origin derived/import, not individually owner-ruled (HP-33 adds the origin field).
+priority: must
+phase: mvp
+state: done
+features:
+- F4
+needs: []
+blocked: false
+criteria:
+- id: R7.1
+  text: Given a blocked feature and an unblocked `must` one, when `next` runs, then the unblocked one is first and the blocked one is absent.
+  state: passed
+  evidence: '"def test_a11_blocked_feature_absent_from_ready(blocked_project, capsys) -> None:" -- tests/test_next.py:97'
+  evidence_level: unit
+body: |
+  ## Evidence record
+  - R7.1: tests/test_next.py::test_a11_blocked_feature_absent_from_ready; suite 793 passed at 0d3649c

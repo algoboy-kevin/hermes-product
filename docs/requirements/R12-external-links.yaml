@@ -1,0 +1,26 @@
+id: R12
+title: External links
+statement: The system shall link entries to kanban cards or tickets and apply card movement to execution status one-way, never marking anything verified.
+rationale: Delivered requirement of the hermes-product PRD (DOC3), built by the HP cards and covered by tests on main; origin derived/import, not individually owner-ruled (HP-33 adds the origin field).
+priority: should
+phase: v1.1
+state: done
+features:
+- F7
+needs: []
+blocked: false
+criteria:
+- id: R12.1
+  text: Given a card linked to S2, when the card moves to Done, then S2 becomes `implemented`, never `verified`.
+  state: passed
+  evidence: '"def test_a19_done_card_marks_a_spec_implemented_not_verified(home: Path, shop: str," -- tests/test_external.py:131'
+  evidence_level: unit
+- id: R12.2
+  text: Given S2 `verified`, when its card moves backward, then a warning is raised and S2 is unchanged.
+  state: passed
+  evidence: '"def test_a20_verified_with_a_card_in_ready_warns_and_changes_nothing(" -- tests/test_external.py:156'
+  evidence_level: unit
+body: |
+  ## Evidence record
+  - R12.1: tests/test_external.py::test_a19_done_card_marks_a_spec_implemented_not_verified; suite 793 passed at 0d3649c
+  - R12.2: tests/test_external.py::test_a20_verified_with_a_card_in_ready_warns_and_changes_nothing; suite 793 passed at 0d3649c

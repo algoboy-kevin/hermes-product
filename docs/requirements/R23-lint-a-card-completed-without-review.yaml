@@ -1,0 +1,21 @@
+id: R23
+title: Lint a card completed without review
+statement: When a kanban card on a project's board was completed on or after 2026-11-25 without having been in review first, the system shall report it in lint.
+rationale: 'Owner 2026-11-25: a card a delegate worked on must move to review first, and the parent checks and updates the board before the card is done; the rule is otherwise honor-system.'
+priority: should
+phase: v0.1
+state: done
+features:
+- F13
+needs: []
+blocked: false
+criteria:
+- id: R23.1
+  text: Given a card completed after 2026-11-25 with no review step in its events, when lint runs, then it reports the card; given one that passed review, or completed before that date, it does not.
+  state: passed
+  evidence: '"def test_completed_after_the_rule_date_with_claim_and_no_review_is_flagged() -> None:" -- tests/test_lint_cards.py:161'
+  evidence_level: unit
+body: |
+  ## Notes
+
+  origin: owner (2026-11-25); kanban HP-33 t_7ac9ae2f item 4; rule recorded in card-convention section 3

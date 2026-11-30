@@ -1,3 +1,15 @@
+---
+id: S5
+title: "External links (kanban and others)"
+summary: "How an entry links to an external system such as a kanban card: link fields, roles and the forward-only status mapping."
+state: implemented
+requirements: ["R12"]
+needs: []
+paths: []
+blocked: false
+body: ""
+---
+
 # S5 External links (kanban and others)
 
 `draft | requirements R12 | features F7`

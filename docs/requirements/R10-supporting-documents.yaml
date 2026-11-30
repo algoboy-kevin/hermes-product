@@ -1,0 +1,26 @@
+id: R10
+title: Supporting documents
+statement: A user can attach reference documents (DOC#) to any entry; the tool shows a summary by default and reads the body in bounded slices on request.
+rationale: Delivered requirement of the hermes-product PRD (DOC3), built by the HP cards and covered by tests on main; origin derived/import, not individually owner-ruled (HP-33 adds the origin field).
+priority: must
+phase: mvp
+state: done
+features:
+- F5
+needs: []
+blocked: false
+criteria:
+- id: R10.1
+  text: Given a DOC linked to F2, when `show F2` runs, then the DOC appears as one line with its summary and no body.
+  state: passed
+  evidence: '"def test_show_feature_lists_the_doc_summary_and_no_body_A16(home: Path, capsys) -> None:" -- tests/test_docs.py:468'
+  evidence_level: unit
+- id: R10.2
+  text: Given a 50 KB DOC, when `doc read DOC1 --section Retries --max-chars 4000` runs, then at most 4000 characters of that section are returned.
+  state: passed
+  evidence: '"def test_a_fifty_kilobyte_section_is_cut_at_four_thousand_chars_A17(home: Path, capsys) -> None:" -- tests/test_doc_read.py:177'
+  evidence_level: unit
+body: |
+  ## Evidence record
+  - R10.1: tests/test_docs.py::test_show_feature_lists_the_doc_summary_and_no_body_A16; suite 793 passed at 0d3649c
+  - R10.2: tests/test_doc_read.py::test_a_fifty_kilobyte_section_is_cut_at_four_thousand_chars_A17; suite 793 passed at 0d3649c

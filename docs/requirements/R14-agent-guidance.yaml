@@ -1,0 +1,20 @@
+id: R14
+title: Agent guidance
+statement: The plugin shall tell an agent working in a project's directory how to use the tools, without adding anything to sessions elsewhere.
+rationale: Delivered requirement of the hermes-product PRD (DOC3), built by the HP cards and covered by tests on main; origin derived/import, not individually owner-ruled (HP-33 adds the origin field).
+priority: should
+phase: mvp
+state: done
+features:
+- F8
+needs: []
+blocked: false
+criteria:
+- id: R14.1
+  text: Given a session whose directory is not inside a project, then the plugin adds nothing to the prompt; inside one, it adds at most 600 characters.
+  state: passed
+  evidence: '"def test_a23_outside_a_project_adds_nothing_to_the_prompt(" -- tests/test_guidance.py:66'
+  evidence_level: unit
+body: |
+  ## Evidence record
+  - R14.1: tests/test_guidance.py::test_a23_outside_a_project_adds_nothing_to_the_prompt and ::test_a23_inside_a_project_stays_within_the_budget; suite 793 passed at 0d3649c

@@ -1,0 +1,26 @@
+id: R3
+title: Link entities
+statement: The system shall let entries be linked many-to-many as defined by the model, and reject links to unknown or retired IDs.
+rationale: Delivered requirement of the hermes-product PRD (DOC3), built by the HP cards and covered by tests on main; origin derived/import, not individually owner-ruled (HP-33 adds the origin field).
+priority: must
+phase: mvp
+state: done
+features:
+- F3
+needs: []
+blocked: false
+criteria:
+- id: R3.1
+  text: Given R1 and F1, when linked, then `trace R1` lists F1 and `trace F1` lists R1.
+  state: passed
+  evidence: '"def test_show_shows_the_link_on_both_sides_A5(home: Path, capsys) -> None:" -- tests/test_links.py:55'
+  evidence_level: unit
+- id: R3.2
+  text: Given a retired or unknown ID, when `link` runs, then it fails and the link table is unchanged.
+  state: passed
+  evidence: '"def test_an_unknown_id_leaves_the_link_table_unchanged_A6(home: Path, capsys) -> None:" -- tests/test_links.py:346'
+  evidence_level: unit
+body: |
+  ## Evidence record
+  - R3.1: tests/test_links.py::test_show_shows_the_link_on_both_sides_A5; suite 793 passed at 0d3649c
+  - R3.2: tests/test_links.py::test_an_unknown_id_leaves_the_link_table_unchanged_A6; suite 793 passed at 0d3649c
