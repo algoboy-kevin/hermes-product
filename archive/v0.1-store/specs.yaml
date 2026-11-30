@@ -1,0 +1,108 @@
+- id: 1
+  title: Data model
+  summary: Version 0.3. Supersedes the 0.2 draft of the traceability data specification; section "Changes" lists why.
+  status: implemented
+  blocked: false
+  notes: Implemented on main (hermes-product, HEAD 6f916a6); behaviour covered by tests/ on main.
+  origin: import
+  updated_at: '2026-11-25T08:54:02+00:00'
+- id: 2
+  title: Status rules and lint
+  summary: '**Requirement:** `draft` -> `approved` -> `in_progress` -> `done`, and `dropped` from any state.'
+  status: implemented
+  blocked: false
+  notes: Implemented on main (hermes-product, HEAD 6f916a6); behaviour covered by tests/ on main.
+  origin: import
+  updated_at: '2026-11-25T09:04:16+00:00'
+- id: 3
+  title: Text export and import
+  summary: 'Goal: the whole project as plain text that diffs cleanly in git, and a lossless way back.'
+  status: implemented
+  blocked: false
+  notes: Implemented on main (hermes-product, HEAD 6f916a6); behaviour covered by tests/ on main.
+  origin: import
+  updated_at: '2026-11-25T08:54:02+00:00'
+- id: 4
+  title: Tool behavior (for the LLM)
+  summary: 'One line per item by default. Examples:'
+  status: implemented
+  blocked: false
+  notes: Implemented on main (hermes-product, HEAD 6f916a6); behaviour covered by tests/ on main.
+  origin: import
+  updated_at: '2026-11-25T09:07:19+00:00'
+- id: 5
+  title: External links (kanban and others)
+  summary: 'How an entry links to an external system such as a kanban card: link fields, roles and the forward-only status mapping.'
+  status: implemented
+  blocked: false
+  notes: Implemented on main (hermes-product, HEAD 6f916a6); behaviour covered by tests/ on main.
+  origin: import
+  updated_at: '2026-11-25T08:54:02+00:00'
+- id: 6
+  title: Markdown conventions (documents-first phase)
+  summary: How this repository stands in for the store until the plugin exists, so import is mechanical.
+  status: implemented
+  blocked: false
+  notes: 'Implemented: the documents-first phase is delivered (import-md, adopt) and the repo docs now live in the store; conventions kept for import-md. Parent 2026-11-25.'
+  origin: import
+  updated_at: '2026-11-25T10:28:44+00:00'
+- id: 7
+  title: Document card kind badge
+  summary: One pill beside the state chip naming the document's kind; one colour per kind; display-only.
+  status: implemented
+  blocked: false
+  body: |
+    # Document card kind badge (desktop page)
+
+    Contract for the badge a document card carries beside its state chip (requirement R25,
+    card HP-38). The page lives in `desktop/plugin.js`; the document kind arrives from the
+    read-only backend route `GET /project/{slug}/entries?kind=doc` as `entry.kind`
+    (`dashboard/plugin_api.py`), so this contract adds no route and no store field.
+
+    ## Shape
+
+    One pill, identical to the state chip beside it: the classes
+    `inline-flex items-center gap-1 rounded-full bg-(--ui-bg-quaternary) px-1.5 py-px text-[0.625rem] font-medium`,
+    a 6 px round dot in the badge's own colour, and the label. Both the dot and the text use
+    the kind's colour. The badge occupies the slot the PRD-only badge used to occupy: after
+    the state chip, before the title.
+
+    ## Label
+
+    `String(kind).replace(/_/g, " ").toLowerCase()` — `prd`, `spec`, `context`, `research`,
+    `design`, `api`, `runbook`, `report`, `release notes`, `run log`, `other`.
+
+    ## Colour (one per kind, `DOC_KIND_COLOR`)
+
+    | kind | colour | | kind | colour |
+    |---|---|---|---|---|
+    | prd | `#eab308` (unchanged) | | report | `#db6d28` |
+    | spec | `#58a6ff` | | release_notes | `#3fb950` |
+    | context | `#8b949e` | | run_log | `#6e7681` |
+    | research | `#d2a8ff` | | other | `#b1bac4` |
+    | design | `#a371f7` | | api | `#39c5cf` |
+    | runbook | `#f0883e` | | | |
+
+    An unknown kind falls back to the `other` colour so a new enum value can never render an
+    unstyled pill.
+
+    ## Scope rules
+
+    - Only document cards carry a badge. Requirement, acceptance, feature and spec cards
+      render none.
+    - The badge is display-only: no new control, no write path. The view buttons, status
+      tabs and the Docs kind filter keep their behaviour.
+    - `data-testid` is `card-prd` for the PRD badge (the name the PRD-only badge always had)
+      and `card-kind` for every other document kind; `data-kind` names the kind on both.
+    - A card with neither `kind` nor `is_prd` renders no badge.
+
+    ## Evidence
+
+    `tests/ui/core.test.mjs` pins `kindBadge` (labels, unknown kind, non-document, the
+    `is_prd`-only case, and that the map covers every `DOC_KINDS` entry with distinct
+    colours). `tests/ui/esm-render.mjs` pins the rendered labels, colours, `data-kind` and
+    pill class against the real fixture deck, and asserts that the other four decks carry no
+    badge.
+  notes: Implemented in desktop/plugin.js (kindBadge + DOC_KIND_COLOR, exported through core); covered by tests/ui/core.test.mjs and tests/ui/esm-render.mjs on main at v0.1.0.
+  origin: derived
+  updated_at: '2026-11-25T11:21:51+00:00'

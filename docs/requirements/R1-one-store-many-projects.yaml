@@ -4,7 +4,8 @@ statement: A user can create a project with a slug and name, and every ID, link 
 rationale: Delivered requirement of the hermes-product PRD (DOC3), built by the HP cards and covered by tests on main; origin derived/import, not individually owner-ruled (HP-33 adds the origin field).
 priority: must
 phase: mvp
-state: done
+state: dropped
+state_reason: "retired in v1.0.0: the store-era capability was deleted and is owned by david (DOC10 §2)"
 features:
 - F1
 needs: []
@@ -12,12 +13,12 @@ blocked: false
 criteria:
 - id: R1.1
   text: Given no project, when a project `shop` is added, then it exists and an R1 created in it is `R1` only in that project.
-  state: passed
-  evidence: "\"assert store.next_id(con, \"other\", \"R\") == 1            # per-project counter\" -- tests/test_project_cli.py:64"
+  state: not_run
+  evidence: ""
   evidence_level: unit
 - id: R1.2
   text: Given two projects, when each adds a requirement, then both are `R1` and neither can link to the other's.
-  state: passed
-  evidence: '"def test_ids_are_per_project(home: Path, capsys) -> None:" -- tests/test_entities.py:111'
+  state: not_run
+  evidence: ""
   evidence_level: unit
 body: ''

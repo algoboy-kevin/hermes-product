@@ -1,7 +1,7 @@
 {
   "bodies": {
     "DOC1": {
-      "command": "hermes product show DOC1 --body",
+      "command": "david show DOC1 --body",
       "ref": "DOC1",
       "section": null,
       "text": "# Run 1\n\nCharged 31 cards.\n",
@@ -9,7 +9,7 @@
       "truncated": false
     },
     "S1": {
-      "command": "hermes product show S1 --body",
+      "command": "david show S1 --body",
       "ref": "S1",
       "section": null,
       "text": "# Payments contract\n\nCharge a card with a PaymentIntent and 3DS.\n\n## Webhooks\n\nVerify the signature, then record the event once.\n\n## Limits\n\nNo retries after a hard decline.\n",
@@ -17,15 +17,15 @@
       "truncated": false
     },
     "S1#Webhooks": {
-      "command": "hermes product show S1 --body --section 'Webhooks'",
+      "command": "david show S1 --body --section 'Webhooks'",
       "ref": "S1",
       "section": "Webhooks",
-      "text": "## Webhooks\n\nVerify the signature, then record the event once.\n\n",
-      "total": 64,
+      "text": "## Webhooks\n\nVerify the signature, then record the event once.\n",
+      "total": 63,
       "truncated": false
     },
     "S1#cut": {
-      "command": "hermes product show S1 --body --max-chars 100000",
+      "command": "david show S1 --body",
       "ref": "S1",
       "section": null,
       "text": "# Payments contract\n\nCharge a card with a PaymentIntent and ",
@@ -34,227 +34,136 @@
     }
   },
   "entries": {
-    "A1": {
-      "body_chars": 0,
-      "command": "hermes product set A1 key=value",
-      "docs": [],
-      "fields": {
-        "evidence": "test_charge",
-        "id": 1,
-        "requirement_id": 1,
-        "status": "passed",
-        "text": "Given a card, then it is charged",
-        "updated_at": "2026-11-23T12:00:00+00:00"
-      },
-      "history": [
-        {
-          "at": "2026-11-23T12:00:00+00:00",
-          "change": "status not_run -> passed",
-          "reason": null
-        }
-      ],
-      "kind": "criterion",
-      "links": {},
-      "ref": "A1"
-    },
     "DOC1": {
-      "body_chars": 27,
-      "command": "hermes product set DOC1 key=value",
-      "docs": [],
+      "body_chars": 21,
+      "command": "david show DOC1 --body",
       "fields": {
-        "id": 1,
-        "kind": "report",
+        "doc_kind": "report",
+        "statement": "What the first run measured.",
         "status": "current",
-        "summary": "What the first run measured.",
-        "title": "Run report",
-        "updated_at": "2026-11-23T12:00:00+00:00"
+        "title": "Run report"
       },
-      "history": [
-        {
-          "at": "2026-11-23T12:00:00+00:00",
-          "change": "linked S1",
-          "reason": null
-        }
-      ],
       "kind": "doc",
-      "links": {
-        "criterion": [],
-        "feature": [],
-        "requirement": [],
-        "spec": [
-          1
-        ]
-      },
+      "links": {},
       "ref": "DOC1"
     },
     "DOC2": {
-      "body_chars": 19,
-      "command": "hermes product set DOC2 key=value",
-      "docs": [],
+      "body_chars": 16,
+      "command": "david show DOC2 --body",
       "fields": {
-        "id": 2,
-        "kind": "release_notes",
+        "doc_kind": "release_notes",
+        "statement": "Frozen notes for the v0.1 cut.",
         "status": "current",
-        "summary": "Frozen notes for the v0.1 cut.",
-        "title": "v0.1 release notes",
-        "updated_at": "2026-11-23T12:00:00+00:00"
+        "title": "v0.1 release notes"
       },
-      "history": [],
       "kind": "doc",
-      "links": {
-        "criterion": [],
-        "feature": [],
-        "requirement": [],
-        "spec": []
-      },
+      "links": {},
       "ref": "DOC2"
     },
     "DOC3": {
-      "body_chars": 24,
-      "command": "hermes product set DOC3 key=value",
-      "docs": [],
+      "body_chars": 17,
+      "command": "david show DOC3 --body",
       "fields": {
-        "id": 3,
-        "kind": "run_log",
+        "doc_kind": "run_log",
+        "statement": "What the 2026-11-25 tape-load run did.",
         "status": "current",
-        "summary": "What the 2026-11-25 tape-load run did.",
-        "title": "Tape load run",
-        "updated_at": "2026-11-23T12:00:00+00:00"
+        "title": "Tape load run"
       },
-      "history": [],
       "kind": "doc",
-      "links": {
-        "criterion": [],
-        "feature": [],
-        "requirement": [],
-        "spec": []
-      },
+      "links": {},
       "ref": "DOC3"
     },
     "F1": {
       "body_chars": 0,
-      "command": "hermes product set F1 key=value",
-      "docs": [],
+      "command": "david show F1 --body",
       "fields": {
-        "description": "Card payments through Stripe",
-        "id": 1,
         "layer": "core",
-        "slug": "stripe",
-        "status": "planned",
-        "title": "Stripe",
-        "updated_at": "2026-11-23T12:00:00+00:00"
+        "statement": "Card payments through Stripe",
+        "status": "shipped",
+        "title": "Stripe"
       },
-      "history": [
-        {
-          "at": "2026-11-23T12:00:00+00:00",
-          "change": "linked R1",
-          "reason": null
-        }
-      ],
       "kind": "feature",
       "links": {
         "needs": [],
         "requirements": [
-          1
+          "R1"
         ],
-        "specs": []
+        "specs": [
+          "S1"
+        ]
       },
       "ref": "F1"
     },
     "R1": {
       "body_chars": 42,
-      "command": "hermes product set R1 key=value",
-      "docs": [],
+      "command": "david show R1 --body",
       "fields": {
-        "id": 1,
         "phase": "mvp",
         "priority": "must",
         "statement": "A buyer can pay by card at checkout",
-        "status": "draft",
-        "title": "Pay by card",
-        "updated_at": "2026-11-23T12:00:00+00:00"
+        "status": "done",
+        "title": "Pay by card"
       },
-      "history": [
-        {
-          "at": "2026-11-23T12:00:00+00:00",
-          "change": "linked S1",
-          "reason": null
-        },
-        {
-          "at": "2026-11-23T12:00:00+00:00",
-          "change": "linked F1",
-          "reason": null
-        }
-      ],
       "kind": "requirement",
       "links": {
         "criteria": [
-          1,
-          2
+          "R1.1",
+          "R1.2"
         ],
         "criteria_passed": 1,
         "criteria_total": 2,
         "features": [
-          1
+          "F1"
         ],
         "specs": [
-          1
+          "S1"
         ]
       },
       "ref": "R1"
     },
+    "R1.1": {
+      "body_chars": 0,
+      "command": "david show R1.1 --body",
+      "fields": {
+        "evidence": "test_charge",
+        "statement": "Given a card, then it is charged",
+        "status": "passed"
+      },
+      "kind": "criterion",
+      "links": {
+        "requirements": [
+          "R1"
+        ]
+      },
+      "ref": "R1.1"
+    },
     "S1": {
       "body_chars": 174,
-      "command": "hermes product set S1 key=value",
-      "docs": [
-        {
-          "kind": "report",
-          "ref": "DOC1",
-          "status": "current",
-          "summary": "What the first run measured.",
-          "title": "Run report"
-        }
-      ],
+      "command": "david show S1 --body",
       "fields": {
-        "id": 1,
-        "status": "draft",
-        "summary": "How a card is charged.",
-        "title": "Payments",
-        "updated_at": "2026-11-23T12:00:00+00:00"
+        "statement": "How a card is charged.",
+        "status": "implemented",
+        "title": "Payments"
       },
-      "history": [
-        {
-          "at": "2026-11-23T12:00:00+00:00",
-          "change": "linked DOC1",
-          "reason": null
-        },
-        {
-          "at": "2026-11-23T12:00:00+00:00",
-          "change": "linked R1",
-          "reason": null
-        }
-      ],
       "kind": "spec",
       "links": {
-        "features": [],
+        "features": [
+          "F1"
+        ],
         "requirements": [
-          1
+          "R1"
         ]
       },
       "ref": "S1"
     },
     "S2": {
       "body_chars": 0,
-      "command": "hermes product set S2 key=value",
-      "docs": [],
+      "command": "david show S2 --body",
       "fields": {
-        "id": 2,
+        "statement": "How cards are saved.",
         "status": "draft",
-        "summary": "How cards are saved.",
-        "title": "Saved cards",
-        "updated_at": "2026-11-23T12:00:00+00:00"
+        "title": "Saved cards"
       },
-      "history": [],
       "kind": "spec",
       "links": {
         "features": [],
@@ -275,13 +184,7 @@
           "id": 1,
           "is_prd": false,
           "kind": "report",
-          "links": {
-            "criterion": 0,
-            "feature": 0,
-            "requirement": 0,
-            "spec": 1
-          },
-          "pinned": false,
+          "links": {},
           "ref": "DOC1",
           "status": "current",
           "summary": "What the first run measured.",
@@ -291,13 +194,7 @@
           "id": 2,
           "is_prd": false,
           "kind": "release_notes",
-          "links": {
-            "criterion": 0,
-            "feature": 0,
-            "requirement": 0,
-            "spec": 0
-          },
-          "pinned": false,
+          "links": {},
           "ref": "DOC2",
           "status": "current",
           "summary": "Frozen notes for the v0.1 cut.",
@@ -307,13 +204,7 @@
           "id": 3,
           "is_prd": false,
           "kind": "run_log",
-          "links": {
-            "criterion": 0,
-            "feature": 0,
-            "requirement": 0,
-            "spec": 0
-          },
-          "pinned": false,
+          "links": {},
           "ref": "DOC3",
           "status": "current",
           "summary": "What the 2026-11-25 tape-load run did.",

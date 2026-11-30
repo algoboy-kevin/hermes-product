@@ -4,7 +4,8 @@ statement: The system shall report traceability gaps and inconsistencies with a 
 rationale: Delivered requirement of the hermes-product PRD (DOC3), built by the HP cards and covered by tests on main; origin derived/import, not individually owner-ruled (HP-33 adds the origin field).
 priority: must
 phase: mvp
-state: done
+state: dropped
+state_reason: "retired in v1.0.0: the store-era capability was deleted and is owned by david (DOC10 §2)"
 features:
 - F4
 needs: []
@@ -12,13 +13,13 @@ blocked: false
 criteria:
 - id: R8.1
   text: Given an `in_progress` requirement with no criterion, when `lint` runs, then `no_criteria` is reported as an error and the exit code is non-zero.
-  state: passed
-  evidence: '"def test_a12_no_criteria_is_an_error_and_exit_is_non_zero(home, con, capsys) -> None:" -- tests/test_lint.py:357'
+  state: not_run
+  evidence: ""
   evidence_level: unit
 - id: R8.2
   text: Given an `approved` requirement with no feature, when `lint` runs, then `orphan_requirement` is a warning and the exit code is zero.
-  state: passed
-  evidence: '"def test_a13_orphan_requirement_is_a_warning_and_exit_is_zero(home, con, capsys) -> None:" -- tests/test_lint.py:373'
+  state: not_run
+  evidence: ""
   evidence_level: unit
 body: |
   ## Evidence record

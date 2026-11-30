@@ -455,38 +455,12 @@ test("layoutGraph survives a dependency cycle", () => {
   for (const node of layout.nodes) assert.ok(Number.isFinite(node.layer))
 })
 
-// ---------------------------------------------------------- project slug/payload
-test("validProjectSlug accepts the server's rule", () => {
-  // store.SLUG_RULE is ^[a-z0-9][a-z0-9-]{0,39}$ — a trailing dash is legal there too.
-  for (const slug of ["shop", "a", "a1", "my-project", "shop-", "p".repeat(40)]) {
-    assert.equal(core.validProjectSlug(slug), true, slug)
-  }
-})
-
-test("validProjectSlug rejects what the server rejects", () => {
-  for (const slug of ["", "Shop", "-shop", "has space", "under_score", "p".repeat(41), "ünicode"]) {
-    assert.equal(core.validProjectSlug(slug), false, JSON.stringify(slug))
-  }
-})
-
-test("validProjectSlug needs a string", () => {
-  assert.equal(core.validProjectSlug(null), false)
-  assert.equal(core.validProjectSlug(undefined), false)
-  assert.equal(core.validProjectSlug(7), false)
-})
-
-test("newProjectPayload trims both required fields", () => {
-  assert.deepEqual(core.newProjectPayload("  shop  ", "  Shop  ", ""), { slug: "shop", name: "Shop" })
-})
-
-test("newProjectPayload omits an empty or blank root", () => {
-  assert.deepEqual(core.newProjectPayload("shop", "Shop", "   "), { slug: "shop", name: "Shop" })
-  assert.deepEqual(core.newProjectPayload("shop", "Shop", null), { slug: "shop", name: "Shop" })
-})
-
-test("newProjectPayload keeps a real root", () => {
-  assert.deepEqual(core.newProjectPayload("shop", "Shop", " ~/repo "),
-    { slug: "shop", name: "Shop", root: "~/repo" })
+// ---------------------------------------------------------- backend error codes
+test("errorCode reads the code the API sent with its error", () => {
+  assert.equal(core.errorCode({ body: { error: "no david", code: "david_missing" } }), "david_missing")
+  assert.equal(core.errorCode({ body: { error: "x" } }), "")
+  assert.equal(core.errorCode({ code: "no_workspace" }), "no_workspace")
+  assert.equal(core.errorCode(null), "")
 })
 
 // ------------------------------------------------------------- small helpers
@@ -528,4 +502,39 @@ test("bodyPath builds the read-only body route, encoding the ref and the options
   assert.equal(core.bodyPath("shop", "S1", { section: "A & B", maxChars: 500 }),
     "/project/shop/entry/S1/body?section=A%20%26%20B&max_chars=500")
   assert.equal(core.bodyPath("shop", "DOC12"), "/project/shop/entry/DOC12/body")
+})
+
+// --------------------------------------------------- workspace discovery (HP-54)
+test("the empty state names .david/ and prints the exact david init command", () => {
+  assert.match(core.NO_WORKSPACE.title, /No david workspace/)
+  assert.match(core.NO_WORKSPACE.description, /\.david\/config\.yaml/)
+  assert.equal(core.NO_WORKSPACE.command, "david init")
+  assert.match(core.NO_WORKSPACE.hint, /repository/)
+})
+
+test("the remembered path is a pointer key, not the project slug", () => {
+  assert.equal(core.PATH_KEY, "workspacePath")
+  assert.notEqual(core.PATH_KEY, "project")
+})
+
+test("projectsPath sends a pointer only for a real path, never for a slug", () => {
+  assert.equal(core.projectsPath(""), "/projects")
+  assert.equal(core.projectsPath("shop"), "/projects")
+  assert.equal(core.projectsPath("/Users/kevin/repo"),
+    "/projects?path=%2FUsers%2Fkevin%2Frepo")
+  assert.equal(core.projectsPath("~/Documents/Github/shop"),
+    "/projects?path=~%2FDocuments%2FGithub%2Fshop")
+})
+
+test("openWorkspacePath encodes the folder the user typed", () => {
+  assert.equal(core.openWorkspacePath("/tmp/a repo"),
+    "/workspaces?path=%2Ftmp%2Fa%20repo")
+})
+
+test("workspaceRow normalises /workspaces into a /projects row", () => {
+  assert.deepEqual(
+    core.workspaceRow({ slug: "path-x", name: "X", root: "/tmp/x", active: true }),
+    { slug: "path-x", name: "X", root: "/tmp/x", active: true })
+  assert.deepEqual(core.workspaceRow(null),
+    { slug: "", name: "", root: "", active: false })
 })

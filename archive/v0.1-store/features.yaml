@@ -1,0 +1,123 @@
+- id: 1
+  title: Projects and store
+  layer: foundation
+  status: shipped
+  infra: false
+  blocked: false
+  origin: import
+  updated_at: '2026-11-25T08:54:01+00:00'
+- id: 2
+  title: Entities and validation
+  layer: foundation
+  status: shipped
+  infra: false
+  blocked: false
+  origin: import
+  updated_at: '2026-11-25T08:54:02+00:00'
+- id: 3
+  title: Links and feature graph
+  layer: core
+  status: shipped
+  infra: false
+  blocked: false
+  origin: import
+  updated_at: '2026-11-25T08:54:02+00:00'
+- id: 4
+  title: Trace, next, lint and PRD scan
+  layer: core
+  status: shipped
+  infra: false
+  blocked: false
+  origin: import
+  updated_at: '2026-11-25T08:54:02+00:00'
+- id: 5
+  title: Supporting documents
+  layer: core
+  status: shipped
+  phase: v0.1
+  infra: false
+  blocked: false
+  origin: import
+  updated_at: '2026-11-25T10:18:39+00:00'
+- id: 6
+  title: Text export and import
+  layer: foundation
+  status: shipped
+  infra: false
+  blocked: false
+  origin: import
+  updated_at: '2026-11-25T08:54:02+00:00'
+- id: 7
+  title: External links (kanban)
+  layer: core
+  status: shipped
+  infra: false
+  blocked: false
+  origin: import
+  updated_at: '2026-11-25T08:54:02+00:00'
+- id: 8
+  title: Agent guidance
+  layer: core
+  status: shipped
+  infra: false
+  blocked: false
+  origin: import
+  updated_at: '2026-11-25T08:54:02+00:00'
+- id: 9
+  title: Code references and coverage
+  layer: growth
+  status: shipped
+  infra: false
+  blocked: false
+  origin: import
+  updated_at: '2026-11-25T08:54:02+00:00'
+- id: 10
+  title: Markdown documents (this repo)
+  layer: foundation
+  status: shipped
+  infra: false
+  blocked: false
+  origin: import
+  updated_at: '2026-11-25T08:54:02+00:00'
+- id: 11
+  title: Desktop page
+  layer: growth
+  status: shipped
+  phase: v0.1
+  infra: false
+  blocked: false
+  origin: import
+  updated_at: '2026-11-25T11:22:02+00:00'
+- id: 12
+  slug: provenance
+  title: Provenance of requirements, features and specs
+  layer: core
+  status: shipped
+  phase: v0.1
+  description: origin owner|derived|import on R, S and F, with a list filter (HP-33 item 1).
+  infra: false
+  blocked: false
+  origin: import
+  updated_at: '2026-11-25T10:18:45+00:00'
+- id: 13
+  slug: card-without-ref
+  title: Lint a ready card that cites nothing
+  layer: core
+  status: shipped
+  phase: v0.1
+  description: lint check for a ready or running card with no R/F/S reference (HP-33 item 2).
+  infra: false
+  blocked: false
+  origin: import
+  updated_at: '2026-11-25T10:18:48+00:00'
+- id: 14
+  slug: release-scope
+  title: Release scope by phase
+  layer: core
+  status: shipped
+  phase: v0.1
+  description: list and next can be filtered by the target release in the phase field, so what is in release vX is one command (HP-36).
+  infra: false
+  blocked: false
+  origin: import
+  updated_at: '2026-11-25T10:20:01+00:00'

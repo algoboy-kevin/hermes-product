@@ -12,6 +12,8 @@ body: ""
 
 # S2 Status rules and lint
 
+> **Retired in v1.0.0 (HP-49).** This spec describes the v0.1 store data model, which was deleted. No successor spec exists to name in `superseded_by`: the model is owned by david's `.david/schema/` and the split is recorded in [DOC10](../supporting/DOC10-architecture.md) §2. The state stays `implemented` because the schema allows no honest successor without a target. Kept as the record of what v0.1 did.
+
 `draft | requirements R2,R3,R4,R7,R8,R9 | features F2,F3,F4`
 
 ## 1. Status machines
