@@ -4,7 +4,8 @@
 
 **Pivot: `david` is the backend.** The product model is files in the repository (`docs/`, with
 `.david/` config and schemas), validated and read by `david`. This plugin renders that model on the
-desktop page and the `hermes product` CLI. It owns no product truth and writes nothing back.
+desktop page only — the terminal surface is `david` itself, the plugin ships no CLI verbs — and it
+owns no product truth and writes nothing back.
 Rationale: `docs/PRD.md` (store-first measurements and the boundary table).
 
 - **Corpus ported** to `david` item files: 25 requirements (R), 14 features (F), 7 specs (S),

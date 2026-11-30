@@ -1,9 +1,10 @@
 # hermes-product
 
-A Hermes desktop page (with a `hermes product` CLI alongside it) that renders a project's
-product model. The model itself is owned by [`david`](#where-truth-lives): a set of Markdown
-and YAML files in the repository, read and checked by one Go CLI. This plugin is a viewer. It
-owns no product truth and writes nothing back.
+A Hermes desktop page that renders a project's product model — requirements, features, specs,
+documents. The model is owned by [`david`](#where-truth-lives): a set of Markdown and YAML files in
+the repository, read and checked by one Go CLI. The terminal surface is `david` itself; this plugin
+ships no CLI verbs of its own. This plugin is a viewer: it owns no product truth and writes nothing
+back.
 
 **This plugin is a UI for a person. It is not an agent tool surface.** Its manifest still
 registers five tools (`provides_tools` in `plugin.yaml`); HP-49 is removing that, and nothing
