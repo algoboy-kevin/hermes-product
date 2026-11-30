@@ -1,0 +1,282 @@
+- id: 1
+  title: One store, many projects
+  statement: A user can create a project with a slug and name, and every ID, link and query is scoped to that project.
+  rationale: Delivered requirement of the hermes-product PRD (DOC3), built by the HP cards and covered by tests on main; origin derived/import, not individually owner-ruled (HP-33 adds the origin field).
+  priority: must
+  phase: mvp
+  status: done
+  blocked: false
+  legacy: false
+  origin: import
+  updated_at: '2026-11-25T08:54:01+00:00'
+- id: 2
+  title: Create and edit entities
+  statement: A user or agent can add and change R#, A#, F#, S# and DOC# entries through validated commands.
+  rationale: Delivered requirement of the hermes-product PRD (DOC3), built by the HP cards and covered by tests on main; origin derived/import, not individually owner-ruled (HP-33 adds the origin field).
+  priority: must
+  phase: mvp
+  status: done
+  blocked: false
+  legacy: false
+  origin: import
+  updated_at: '2026-11-25T08:54:01+00:00'
+- id: 3
+  title: Link entities
+  statement: The system shall let entries be linked many-to-many as defined by the model, and reject links to unknown or retired IDs.
+  rationale: Delivered requirement of the hermes-product PRD (DOC3), built by the HP cards and covered by tests on main; origin derived/import, not individually owner-ruled (HP-33 adds the origin field).
+  priority: must
+  phase: mvp
+  status: done
+  blocked: false
+  legacy: false
+  origin: import
+  updated_at: '2026-11-25T08:54:01+00:00'
+- id: 4
+  title: Enforced status rules
+  statement: The system shall reject status changes whose exit condition is not met and name the missing field or rule in the error.
+  rationale: Delivered requirement of the hermes-product PRD (DOC3), built by the HP cards and covered by tests on main; origin derived/import, not individually owner-ruled (HP-33 adds the origin field).
+  priority: must
+  phase: mvp
+  status: done
+  blocked: false
+  legacy: false
+  origin: import
+  updated_at: '2026-11-25T08:54:01+00:00'
+- id: 5
+  title: Compact output
+  statement: The system shall print one line per item by default and return detail only on request.
+  rationale: Delivered requirement of the hermes-product PRD (DOC3), built by the HP cards and covered by tests on main; origin derived/import, not individually owner-ruled (HP-33 adds the origin field).
+  priority: must
+  phase: mvp
+  status: done
+  blocked: false
+  legacy: false
+  origin: import
+  updated_at: '2026-11-25T08:54:01+00:00'
+- id: 6
+  title: Trace
+  statement: Given one entry, the system shall list everything connected to it across all layers and to external cards.
+  rationale: Delivered requirement of the hermes-product PRD (DOC3), built by the HP cards and covered by tests on main; origin derived/import, not individually owner-ruled (HP-33 adds the origin field).
+  priority: must
+  phase: mvp
+  status: done
+  blocked: false
+  legacy: false
+  origin: import
+  updated_at: '2026-11-25T08:54:01+00:00'
+- id: 7
+  title: Next work
+  statement: The system shall list the unblocked entries to work on next, ordered by priority and dependency.
+  rationale: Delivered requirement of the hermes-product PRD (DOC3), built by the HP cards and covered by tests on main; origin derived/import, not individually owner-ruled (HP-33 adds the origin field).
+  priority: must
+  phase: mvp
+  status: done
+  blocked: false
+  legacy: false
+  origin: import
+  updated_at: '2026-11-25T08:54:01+00:00'
+- id: 8
+  title: Lint
+  statement: The system shall report traceability gaps and inconsistencies with a severity, and exit non-zero on errors.
+  rationale: Delivered requirement of the hermes-product PRD (DOC3), built by the HP cards and covered by tests on main; origin derived/import, not individually owner-ruled (HP-33 adds the origin field).
+  priority: must
+  phase: mvp
+  status: done
+  blocked: false
+  legacy: false
+  origin: import
+  updated_at: '2026-11-25T08:54:01+00:00'
+- id: 9
+  title: Feature graph
+  statement: The system shall keep feature dependencies acyclic, support optional edges, derive the critical path and export a diagram.
+  rationale: Delivered requirement of the hermes-product PRD (DOC3), built by the HP cards and covered by tests on main; origin derived/import, not individually owner-ruled (HP-33 adds the origin field).
+  priority: should
+  phase: mvp
+  status: done
+  blocked: false
+  legacy: false
+  origin: import
+  updated_at: '2026-11-25T08:54:01+00:00'
+- id: 10
+  title: Supporting documents
+  statement: A user can attach reference documents (DOC#) to any entry; the tool shows a summary by default and reads the body in bounded slices on request.
+  rationale: Delivered requirement of the hermes-product PRD (DOC3), built by the HP cards and covered by tests on main; origin derived/import, not individually owner-ruled (HP-33 adds the origin field).
+  priority: must
+  phase: mvp
+  status: done
+  blocked: false
+  legacy: false
+  origin: import
+  updated_at: '2026-11-25T08:54:01+00:00'
+- id: 11
+  title: PRD references
+  statement: The system shall index bracketed ID references in the PRD and supporting documents and report broken ones.
+  rationale: Delivered requirement of the hermes-product PRD (DOC3), built by the HP cards and covered by tests on main; origin derived/import, not individually owner-ruled (HP-33 adds the origin field).
+  priority: should
+  phase: mvp
+  status: done
+  blocked: false
+  legacy: false
+  origin: import
+  updated_at: '2026-11-25T08:54:01+00:00'
+- id: 12
+  title: External links
+  statement: The system shall link entries to kanban cards or tickets and apply card movement to execution status one-way, never marking anything verified.
+  rationale: Delivered requirement of the hermes-product PRD (DOC3), built by the HP cards and covered by tests on main; origin derived/import, not individually owner-ruled (HP-33 adds the origin field).
+  priority: should
+  phase: v1.1
+  status: done
+  blocked: false
+  legacy: false
+  origin: import
+  updated_at: '2026-11-25T08:54:01+00:00'
+- id: 13
+  title: Text export and import
+  statement: The system shall export a project to plain text (rows as YAML, bodies as markdown) and import it back without loss.
+  rationale: Delivered requirement of the hermes-product PRD (DOC3), built by the HP cards and covered by tests on main; origin derived/import, not individually owner-ruled (HP-33 adds the origin field).
+  priority: must
+  phase: mvp
+  status: done
+  blocked: false
+  legacy: false
+  origin: import
+  updated_at: '2026-11-25T08:54:01+00:00'
+- id: 14
+  title: Agent guidance
+  statement: The plugin shall tell an agent working in a project's directory how to use the tools, without adding anything to sessions elsewhere.
+  rationale: Delivered requirement of the hermes-product PRD (DOC3), built by the HP cards and covered by tests on main; origin derived/import, not individually owner-ruled (HP-33 adds the origin field).
+  priority: should
+  phase: mvp
+  status: done
+  blocked: false
+  legacy: false
+  origin: import
+  updated_at: '2026-11-25T08:54:01+00:00'
+- id: 15
+  title: Code references
+  statement: Features and specs may list code paths; the system shall report code packages and documents no entry accounts for.
+  rationale: Delivered requirement of the hermes-product PRD (DOC3), built by the HP cards and covered by tests on main; origin derived/import, not individually owner-ruled (HP-33 adds the origin field).
+  priority: could
+  phase: growth
+  status: done
+  blocked: false
+  legacy: false
+  origin: import
+  updated_at: '2026-11-25T08:54:01+00:00'
+- id: 16
+  title: Documents first
+  statement: This repository's own documents shall follow the model in markdown so a later import is mechanical.
+  rationale: Delivered requirement of the hermes-product PRD (DOC3), built by the HP cards and covered by tests on main; origin derived/import, not individually owner-ruled (HP-33 adds the origin field).
+  priority: must
+  phase: docs
+  status: done
+  blocked: false
+  legacy: false
+  origin: import
+  updated_at: '2026-11-25T08:54:01+00:00'
+- id: 17
+  title: Desktop navigation
+  statement: A user can create projects, switch between them as with kanban boards, land on the rendered PRD, and switch between the PRD, requirements, acceptance, features, specs and documents views, so that all product knowledge is reachable from one page.
+  rationale: Delivered requirement of the hermes-product PRD (DOC3), built by the HP cards and covered by tests on main; origin derived/import, not individually owner-ruled (HP-33 adds the origin field).
+  priority: should
+  phase: v1.1
+  status: done
+  blocked: false
+  legacy: false
+  origin: import
+  updated_at: '2026-11-25T11:22:33+00:00'
+- id: 18
+  title: Card views by state
+  statement: The desktop page shall show requirements, acceptance criteria, specs and documents as cards grouped and filterable by state, and features as cards with a switch to a dependency graph, in the same way the kanban and feature-graph pages do.
+  rationale: Delivered requirement of the hermes-product PRD (DOC3), built by the HP cards and covered by tests on main; origin derived/import, not individually owner-ruled (HP-33 adds the origin field).
+  priority: should
+  phase: v1.1
+  status: done
+  blocked: false
+  legacy: false
+  origin: import
+  updated_at: '2026-11-25T11:22:35+00:00'
+- id: 19
+  title: Document kinds for release notes and run logs
+  statement: When a document is added, the system shall accept the kinds release_notes and run_log beside the existing kinds, and shall list them in the refusal message for an unknown kind.
+  rationale: 'Owner 2026-11-25: label documents with an enum (release notes, prd, spec, run_log); is_prd only duplicated kind=prd.'
+  priority: should
+  phase: v0.1
+  status: done
+  blocked: false
+  legacy: false
+  notes: 'origin: owner (2026-11-25); kanban HP-29 t_664140a5; built in commit 6f916a6; recorded after the build (workflow gap, HP-30)'
+  origin: owner
+  updated_at: '2026-11-25T09:07:43+00:00'
+- id: 20
+  title: Docs deck kind filter
+  statement: When the Docs deck is shown, the system shall offer a kind filter directly after the state tabs, with All selected by default, in which the owner can check or uncheck any document kind.
+  rationale: 'Owner 2026-11-25: a filter like the kanban card filter, All as default, check or uncheck which type of document, placed after the state tab.'
+  priority: should
+  phase: v0.1
+  status: done
+  blocked: false
+  legacy: false
+  notes: 'origin: owner (2026-11-25); kanban HP-29 t_664140a5; built in commit 6f916a6; recorded after the build (workflow gap, HP-30)'
+  origin: owner
+  updated_at: '2026-11-25T11:21:56+00:00'
+- id: 21
+  title: Provenance of requirements, features and specs
+  statement: When a requirement, feature or spec is added, the system shall record whether its origin is owner, derived or import, and shall let the owner list by origin.
+  rationale: 'Owner 2026-11-25: many specs and requirements he does not remember putting there; the store cannot tell his rulings from agent paraphrases.'
+  priority: should
+  phase: v0.1
+  status: done
+  blocked: false
+  legacy: false
+  notes: 'origin: owner (2026-11-25); kanban HP-33 t_7ac9ae2f item 1'
+  origin: owner
+  updated_at: '2026-11-25T09:58:07+00:00'
+- id: 22
+  title: Lint a ready card that cites nothing
+  statement: When a kanban card on a project's board is ready or running and cites no R#, F# or S#, the system shall report it in lint.
+  rationale: 'Owner 2026-11-25: HP-29 and HP-30 reached ready with no requirement, feature or spec; nothing flagged it.'
+  priority: should
+  phase: v0.1
+  status: done
+  blocked: false
+  legacy: false
+  notes: 'origin: owner (2026-11-25); kanban HP-33 t_7ac9ae2f item 2'
+  origin: owner
+  updated_at: '2026-11-25T09:58:09+00:00'
+- id: 23
+  title: Lint a card completed without review
+  statement: When a kanban card on a project's board was completed on or after 2026-11-25 without having been in review first, the system shall report it in lint.
+  rationale: 'Owner 2026-11-25: a card a delegate worked on must move to review first, and the parent checks and updates the board before the card is done; the rule is otherwise honor-system.'
+  priority: should
+  phase: v0.1
+  status: done
+  blocked: false
+  legacy: false
+  notes: 'origin: owner (2026-11-25); kanban HP-33 t_7ac9ae2f item 4; rule recorded in card-convention section 3'
+  origin: owner
+  updated_at: '2026-11-25T09:58:11+00:00'
+- id: 24
+  title: List a release's scope by phase
+  statement: When the owner lists requirements or features with a phase option, the system shall show only the entries whose phase equals it.
+  rationale: "Owner 2026-11-25: multiple updates go into one release; the phase field is the target label, and nothing could list a release's scope."
+  priority: should
+  phase: v0.1
+  status: done
+  blocked: false
+  legacy: false
+  notes: 'origin: owner (2026-11-25); kanban HP-36; workflow versioning touch point 1'
+  origin: owner
+  updated_at: '2026-11-25T10:19:59+00:00'
+- id: 25
+  title: Document kind badge on every document card
+  statement: When a document card is shown, the system shall display the document's kind in a badge, using the same pill as the state chip and one colour per kind.
+  rationale: The Docs deck showed one badge (PRD); every other document kind was indistinguishable on its card, so the owner could not see at a glance whether a document was a spec, a runbook or a release note.
+  priority: should
+  phase: v0.1
+  status: done
+  blocked: false
+  legacy: false
+  notes: 'Owner directive 2026-11-25: "Only PRD that has badge, i want all other has the same badge but different color." Recorded by the PM at the v0.1 cut gate (card HP-38); origin owner.'
+  origin: import
+  updated_at: '2026-11-25T11:22:00+00:00'

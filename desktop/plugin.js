@@ -1,19 +1,20 @@
 /*
  * product — desktop page (plain ESM, loaded uncompiled by Hermes Desktop).
  *
- * One page for all product knowledge: the project switcher (header band, like the
- * kanban board switcher), a New project dialog, six focus views that open on the
- * rendered PRD, cards grouped and filterable by workflow state, and — on Features
- * only — a Cards | Graph toggle drawn from the dependency graph.
+ * One page for all product knowledge: the workspace switcher (header band, like
+ * the kanban board switcher), five focus views, cards grouped and filterable by
+ * workflow state, and — on Features only — a Cards | Graph toggle drawn from
+ * david's dependency graph.
  *
  * Everything comes from the read-only backend at /api/plugins/product
- * (dashboard/plugin_api.py): the page never writes an entry. The ONE write
- * control is New project (A33); every detail panel shows the CLI command that
- * edits the entry instead of an edit form.
+ * (dashboard/plugin_api.py), which reads david --json at request time. The page
+ * writes nothing: workspaces come from `david init`, state from `david set`, and
+ * every detail panel shows the CLI command instead of an edit form. A missing
+ * david is named in a plain-language banner, never rendered as empty data.
  *
  * Shape:
- *   [ project v  + New project ]                     WORKSPACE_PAGE_HEADER_AREA
- *   [ PRD | Requirements | Acceptance | Features | Specs | Docs ]
+ *   [ workspace v ]                                  WORKSPACE_PAGE_HEADER_AREA
+ *   [ Docs | Requirements | Acceptance | Features | Specs ]
  *   [ All . n | draft . n | ... ]        [ Cards | Graph ]   (toggle: Features only)
  *   <content>                                             | detail panel
  *
@@ -49,7 +50,34 @@ import {
 
 const ROUTE = "/product"
 const STORAGE_KEY = "project"
-const SLUG_RULE = "^[a-z0-9][a-z0-9-]{0,39}$"
+// UI preference only: a pointer to the folder the user opened. It is never
+// product state — david owns workspaces and every read re-checks this path.
+const PATH_KEY = "workspacePath"
+
+/** What a person needs to see when discovery finds nothing (HP-54). */
+const NO_WORKSPACE = {
+  title: "No david workspace found",
+  description: "The Product page reads requirements, criteria, features, specs and"
+    + " documents from a repository that has a .david/config.yaml created by david.",
+  command: "david init",
+  hint: "Run it inside the repository, then open that folder here."
+}
+
+/** The boot GET. A remembered path travels as a pointer, never as product state. */
+const projectsPath = (remembered) => remembered && /^(\/|~|[A-Za-z]:\\)/.test(String(remembered))
+  ? "/projects?path=" + encodeURIComponent(remembered)
+  : "/projects"
+
+/** The read-only GET that opens one workspace by path. */
+const openWorkspacePath = (path) => "/workspaces?path=" + encodeURIComponent(path)
+
+/** /workspaces returns the same row shape /projects does. */
+const workspaceRow = (payload) => ({
+  slug: String((payload && payload.slug) || ""),
+  name: String((payload && payload.name) || ""),
+  root: String((payload && payload.root) || ""),
+  active: Boolean(payload && payload.active)
+})
 
 // ===== core (pure, exported for tests) =====
 /* No React, no SDK, no I/O in this block: it is the half of the page that can be
@@ -108,7 +136,7 @@ const STATE_COLOR = {
 }
 
 const LINK_BADGE = {
-  requirement: [["features", "F"], ["specs", "S"], ["criteria", "A"]],
+  requirement: [["features", "F"], ["specs", "S"], ["criteria", "C"]],
   feature: [["needs", "N"], ["requirements", "R"], ["specs", "S"]],
   spec: [["requirements", "R"], ["features", "F"]],
   doc: [["requirement", "R"], ["criterion", "A"], ["feature", "F"], ["spec", "S"]]
@@ -303,17 +331,11 @@ function showModeToggle(view) {
   return view === "features"
 }
 
-/** The server's slug rule, applied before the dialog writes anything (A26). */
-function validProjectSlug(slug) {
-  return typeof slug === "string" && new RegExp(SLUG_RULE).test(slug)
-}
-
-/** The POST /projects body: trimmed, with an empty root left out (A26). */
-function newProjectPayload(slug, name, root) {
-  const payload = { slug: String(slug || "").trim(), name: String(name || "").trim() }
-  const rootText = String(root || "").trim()
-  if (rootText) payload.root = rootText
-  return payload
+/** The backend's error code, when it sent one (david_missing, no_workspace, ...). */
+function errorCode(error) {
+  if (!error) return ""
+  if (error.body && typeof error.body === "object" && error.body.code) return String(error.body.code)
+  return error.code ? String(error.code) : ""
 }
 
 /** The server's message, whatever shape the host's rest() rejected with. */
@@ -462,11 +484,15 @@ export const core = {
   navReducer,
   showStatusTabs,
   showModeToggle,
-  validProjectSlug,
-  newProjectPayload,
+  errorCode,
   errorMessage,
   bodySizeLabel,
   bodyPath,
+  NO_WORKSPACE,
+  PATH_KEY,
+  projectsPath,
+  openWorkspacePath,
+  workspaceRow,
   layoutGraph,
   NODE_W,
   NODE_H
@@ -650,150 +676,80 @@ function KindFilter({ kinds, counts, selected, onToggle, onAll }) {
       })))
 }
 
-/** The project switcher, projected into the page header band (A27). */
-function ProjectSwitcher({ projects, slug, onPick, onNew }) {
+/** The workspace switcher, projected into the page header band (A27). */
+function ProjectSwitcher({ projects, slug, onPick }) {
   const current = (projects || []).find((project) => project.slug === slug)
   return h(Contribute, { area: WORKSPACE_PAGE_HEADER_AREA, id: "product:project-switcher" },
-    h("div", { className: "flex items-center gap-1" },
-      h(DropdownMenu, null,
-        h(DropdownMenuTrigger, { asChild: true },
-          h(Button, {
-            size: "xs",
-            variant: "ghost",
-            className: "gap-1.5 text-xs",
-            "data-testid": "project-switcher"
-          },
-            h(Codicon, { name: "checklist", size: "0.85rem" }),
-            h("span", { className: "font-semibold" }, "Project"),
-            h("span", { className: "text-muted-foreground" },
-              current ? current.name : projects.length ? projects.length + " projects" : "none"),
-            h(Codicon, { name: "chevron-down", size: "0.8rem" }))),
+    h(DropdownMenu, null,
+      h(DropdownMenuTrigger, { asChild: true },
+        h(Button, {
+          size: "xs",
+          variant: "ghost",
+          className: "gap-1.5 text-xs",
+          "data-testid": "project-switcher"
+        },
+          h(Codicon, { name: "checklist", size: "0.85rem" }),
+          h("span", { className: "font-semibold" }, "Workspace"),
+          h("span", { className: "text-muted-foreground" },
+            current ? current.name : projects.length ? projects.length + " workspaces" : "none"),
+          h(Codicon, { name: "chevron-down", size: "0.8rem" }))),
 
-        h(DropdownMenuContent, { align: "start", className: "min-w-[16rem] p-1" },
-          h("div", { className: "px-2 py-1 text-[10px] font-semibold uppercase text-(--ui-text-tertiary)" },
-            "projects"),
-          projects.length === 0
-            ? h("div", { className: "px-2 py-1 text-xs text-muted-foreground" }, "none yet")
-            : projects.map((project) =>
-              h(DropdownMenuItem, {
-                key: project.slug,
-                "data-testid": "project-item",
-                "data-slug": project.slug,
-                "data-current": project.slug === slug ? "1" : "0",
-                onClick: () => onPick(project.slug),
-                className: cn("flex items-center gap-2 cursor-pointer text-xs py-1.5",
-                  project.slug === slug && "font-semibold")
-              },
-                h(Codicon, { name: project.slug === slug ? "check" : "folder", size: "0.8rem" }),
-                h("span", { className: "flex-1 truncate" }, project.name),
-                project.active
-                  ? h("span", { className: "text-[10px] text-(--ui-text-quaternary)" }, "active")
-                  : null)),
-
-          h(DropdownMenuSeparator, null),
-          h(DropdownMenuItem, {
-            "data-testid": "new-project-menu",
-            "data-write": "1",
-            onClick: onNew,
-            className: "flex items-center gap-2 cursor-pointer text-xs py-1.5"
-          },
-            h(Codicon, { name: "add", size: "0.8rem" }), "New project\u2026"))),
-
-      // the band's own button, as DOC2 draws it: [ project v  + New project ]
-      h(Button, {
-        size: "xs",
-        variant: "ghost",
-        "data-testid": "new-project",
-        "data-write": "1",
-        onClick: onNew,
-        className: "gap-1 text-xs"
-      },
-        h(Codicon, { name: "add", size: "0.8rem" }),
-        h("span", { className: "whitespace-nowrap" }, "New project"))))
+      h(DropdownMenuContent, { align: "start", className: "min-w-[16rem] p-1" },
+        h("div", { className: "px-2 py-1 text-[10px] font-semibold uppercase text-(--ui-text-tertiary)" },
+          "david workspaces"),
+        projects.length === 0
+          ? h("div", { className: "px-2 py-1 text-xs text-muted-foreground" },
+            "none found — run david init in a repository")
+          : projects.map((project) =>
+            h(DropdownMenuItem, {
+              key: project.slug,
+              "data-testid": "project-item",
+              "data-slug": project.slug,
+              "data-current": project.slug === slug ? "1" : "0",
+              onClick: () => onPick(project.slug),
+              className: cn("flex items-center gap-2 cursor-pointer text-xs py-1.5",
+                project.slug === slug && "font-semibold")
+            },
+              h(Codicon, { name: project.slug === slug ? "check" : "folder", size: "0.8rem" }),
+              h("span", { className: "flex-1 truncate" }, project.name),
+              project.active
+                ? h("span", { className: "text-[10px] text-(--ui-text-quaternary)" }, "active")
+                : null)))))
 }
 
-/** The one write control's dialog: slug, name, optional root (A26). */
-function NewProjectDialog({ open, onClose, onCreate }) {
-  const [slug, setSlug] = useState("")
-  const [name, setName] = useState("")
-  const [root, setRoot] = useState("")
-  const [error, setError] = useState("")
-  const [busy, setBusy] = useState(false)
-
-  useEffect(() => {
-    if (!open) return
-    setSlug("")
-    setName("")
-    setRoot("")
-    setError("")
-    setBusy(false)
-  }, [open])
-
-  const submit = () => {
-    if (busy) return
-    const payload = newProjectPayload(slug, name, root)
-    if (!payload.name) {
-      setError("A name is required.")
-      return
+/**
+ * A plain-language banner for a backend that cannot answer. The page is a viewer
+ * over david: when david is absent there is nothing to render, so say what to do
+ * instead of showing an empty deck or a stack trace.
+ */
+function DavidBanner({ code, message }) {
+  const text = code === "david_missing"
+    ? "david isn't installed on this machine. The Product page reads requirements, documents"
+      + " and the feature graph from david — install david v1.0 and reopen this page."
+    : code === "no_workspace"
+      ? "No david workspace was found. Open a repository with .david/config.yaml (or run"
+        + " david init there), then reopen this page."
+      : code === "schema_too_new"
+        ? "This workspace uses a newer david schema than the plugin understands. Update the"
+          + " plugin before reading it — nothing has been changed."
+        : message || "The product backend could not be reached."
+  return h("div", {
+    "data-testid": "david-banner",
+    "data-code": code || "",
+    role: "status",
+    style: {
+      display: "flex", alignItems: "flex-start", gap: 8, margin: "8px 12px 0",
+      border: "1px solid var(--ui-warning, #d29922)", borderRadius: 6,
+      background: "var(--ui-bg-tertiary)", padding: "10px 12px",
+      color: UI.text, fontSize: 12, lineHeight: 1.5
     }
-    if (!payload.slug) {
-      setError("A slug is required.")
-      return
-    }
-    if (!validProjectSlug(payload.slug)) {
-      setError("The slug must match " + SLUG_RULE + ": lowercase letters, digits and dashes.")
-      return
-    }
-    setError("")
-    setBusy(true)
-    Promise.resolve(onCreate(payload))
-      .then(() => { setBusy(false) })
-      .catch((failure) => {
-        setBusy(false)
-        setError(errorMessage(failure))
-      })
-  }
-
-  const field = (key, label, placeholder, value, setValue, autoFocus) =>
-    h("div", { key },
-      h("label", { className: FIELD_LABEL }, label),
-      h("input", {
-        className: FIELD_INPUT,
-        "data-testid": key,
-        value,
-        autoFocus: Boolean(autoFocus),
-        placeholder,
-        onChange: (event) => setValue(event.target.value),
-        onKeyDown: (event) => { if (event.key === "Enter") submit() }
-      }))
-
-  return h(Dialog, {
-    open,
-    "data-testid": "new-project-dialog",
-    onOpenChange: (next) => { if (!next) onClose() }
-  },
-    h(DialogContent, { className: "max-w-md", "data-testid": "new-project-dialog" },
-      h(DialogTitle, { className: "text-sm font-semibold" }, "New project"),
-      h("div", { className: "mt-3 flex flex-col gap-3 text-xs" },
-        field("slug", "Slug", "shop", slug, setSlug, true),
-        h("p", { className: "mt-1 text-[11px] text-(--ui-text-quaternary)" },
-          "Lowercase letters, digits and dashes: " + SLUG_RULE),
-        field("name", "Name", "Shop", name, setName, false),
-        field("root", "Repo root (optional)", "~/Documents/Github/shop", root, setRoot, false),
-        error ? h("p", { "data-testid": "dialog-error", className: "text-xs text-destructive" }, error) : null),
-      h("div", { className: "mt-4 flex justify-end gap-2" },
-        h(Button, { size: "sm", variant: "ghost", "data-testid": "dialog-cancel", onClick: onClose },
-          "Cancel"),
-        h(Button, { size: "sm", variant: "default", "data-testid": "create-project", disabled: busy,
-          onClick: submit }, busy ? "Creating…" : "Create project"))))
+  }, h(Codicon, { name: "info", size: "0.9rem" }), h("span", null, text))
 }
 
 /** A Hermes kanban-shaped card: ref + status chip, title, summary, link badges (A30). */
-function Card({ entry, kind, onSelect, onTogglePin }) {
+function Card({ entry, kind, onSelect }) {
   const tone = statusColor(entry.status)
   const badges = linkBadges(kind, entry.links)
-  const [hover, setHover] = useState(false)
-  const lift = entry.pinned && hover
   return h("button", {
     type: "button",
     "data-testid": "card",
@@ -805,33 +761,10 @@ function Card({ entry, kind, onSelect, onTogglePin }) {
       "border-(--ui-stroke-tertiary) border-l-2 bg-(--ui-bg-elevated) p-2.5 text-left",
       "transition-colors hover:bg-primary/[0.06]"
     ),
-    // A pinned card lifts a little on hover; the transition makes the pin feel held,
-    // not stamped. Inline because the shipped stylesheet has no arbitrary utilities.
-    style: {
-      borderLeftColor: tone,
-      transform: lift ? "translateY(-1px)" : "none",
-      boxShadow: lift ? "0 3px 12px rgba(0,0,0,0.22)" : "none",
-      transition: "transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease"
-    },
-    onMouseEnter: () => setHover(true),
-    onMouseLeave: () => setHover(false)
+    style: { borderLeftColor: tone }
   },
-    // Pin control: hidden until the card is hovered, always visible once pinned, and a
-    // click toggles it without opening the card.
-    h("span", {
-      role: "button",
-      tabIndex: 0,
-      "data-testid": entry.pinned ? "card-pin" : "card-pin-off",
-      "aria-label": entry.pinned ? "Unpin" : "Pin to top",
-      title: entry.pinned ? "Unpin" : "Pin to top",
-      onClick: (event) => { event.stopPropagation(); if (onTogglePin) onTogglePin(entry, kind) },
-      className: cn(
-        "absolute top-1 right-1.5 grid place-items-center rounded p-0.5 transition-opacity",
-        entry.pinned ? "opacity-100" : "opacity-0 group-hover:opacity-100"
-      ),
-      style: { color: entry.pinned ? UI.tertiary : UI.quaternary, cursor: "pointer", lineHeight: 0 }
-    }, h(Codicon, { name: "pin", size: "0.75rem" })),
-
+    // There is no pin flag in david: state and order come from the item files, so
+    // a card is neither pinned nor unpinned here.
     h("div", { className: "flex items-center gap-2" },
       h("span", { className: "font-mono text-[10px] text-(--ui-text-quaternary)" }, entry.ref),
       h("span", {
@@ -971,7 +904,7 @@ const fieldValue = (value) => {
 
 /** Prefix per link key: the API uses plural keys and a few singular ones. */
 const LINK_PREFIX = {
-  features: "F", needs: "F", specs: "S", criteria: "A", requirements: "R",
+  features: "F", needs: "F", specs: "S", criteria: "", requirements: "R",
   feature: "F", spec: "S", criterion: "A", requirement: "R", doc: "DOC"
 }
 
@@ -1003,14 +936,12 @@ function metaSection(label, content) {
 }
 
 /**
- * The metadata column shared by the side panel and the document modal: title, fields, links,
- * linked documents, history and the CLI that edits the entry.
+ * The metadata column shared by the side panel and the document modal: title, fields,
+ * links and the CLI that reads or changes the entry.
  */
 function EntryMeta({ detail, command, copy, copied }) {
   const fields = detail && detail.fields ? Object.entries(detail.fields) : []
   const links = formatLinks(detail && detail.links)
-  const docs = (detail && detail.docs) || []
-  const history = (detail && detail.history) || []
   const section = metaSection
 
   return h("div", { style: { display: "flex", flexDirection: "column", gap: 2, minWidth: 0 } },
@@ -1039,26 +970,10 @@ function EntryMeta({ detail, command, copy, copied }) {
               }, label + " " + refs))))
           : null,
 
-        section("Documents", docs.length
-          ? h("div", { style: { display: "flex", flexDirection: "column", gap: 4 } },
-            docs.map((doc) =>
-              h("div", { key: doc.ref },
-                h("div", { style: { fontSize: 12, color: UI.text } }, doc.ref + " \u00b7 " + doc.title),
-                h("div", { style: { ...mutedText, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } },
-                  doc.summary || ""))))
-          : h("div", { style: mutedText }, "No linked documents.")),
-
-        section("History", history.length
-          ? h("div", { style: { display: "flex", flexDirection: "column", gap: 3 } },
-            history.map((row, index) =>
-              h("div", { key: String(row.at) + index, style: { display: "flex", gap: 8, fontSize: 11 } },
-                h("span", { style: { ...mono, color: UI.quaternary, whiteSpace: "nowrap" } }, String(row.at || "")),
-                h("span", { style: { color: UI.text } }, String(row.change || "")),
-                row.reason ? h("span", { style: mutedText }, "\u2014 " + row.reason) : null)))
-          : h("div", { style: mutedText }, "No history yet.")),
-
+        // david owns the item files: it has no card-history table and no separate
+        // document-link table, so those two panels are gone rather than faked.
         h("div", null,
-          h("div", { style: sectionLabel }, "Edit"),
+          h("div", { style: sectionLabel }, "Read / change"),
           h("div", {
             style: {
               display: "flex", alignItems: "center", gap: 8, border: "1px solid " + UI.stroke,
@@ -1079,7 +994,8 @@ function EntryMeta({ detail, command, copy, copied }) {
               }
             }, h(Codicon, { name: copied ? "check" : "copy", size: "0.8rem" }))),
           h("p", { style: { ...mutedText, marginTop: 6 } },
-            "Read-only here by design: change the entry from the CLI above."))
+            "Read-only here by design: david owns the item files. Show the body or"
+            + " change state with the CLI above."))
   )
 }
 
@@ -1341,12 +1257,68 @@ function DocModal({ detail, loading, error, onClose, loadBody }) {
 
 
 
+/**
+ * Zero workspaces is an instruction, not a spinner. Name what the page needs,
+ * print the exact command david owns, and offer a read-only folder box. The
+ * whole picker is one GET; no control here writes a workspace.
+ */
+function NoWorkspaceState({ value, onChange, onOpen, opening, error }) {
+  return h("div", {
+    "data-testid": "no-workspace",
+    role: "status",
+    style: { display: "flex", flexDirection: "column", gap: 12, maxWidth: 560,
+      margin: "8px 4px", color: UI.text, fontSize: 12, lineHeight: 1.5 }
+  },
+    h(EmptyState, { title: NO_WORKSPACE.title, description: NO_WORKSPACE.description }),
+    h("div", { "data-testid": "no-workspace-help" },
+      h("code", {
+        "data-testid": "david-init-command",
+        style: { background: UI.chip, border: "1px solid " + UI.stroke, borderRadius: 4,
+          padding: "2px 6px", fontFamily: "monospace" }
+      }, NO_WORKSPACE.command),
+      h("span", { style: { marginLeft: 8 } }, NO_WORKSPACE.hint)),
+    h("div", {
+      "data-testid": "workspace-picker",
+      style: { display: "flex", alignItems: "center", gap: 8 }
+    },
+      h("input", {
+        "data-testid": "workspace-path-input",
+        type: "text",
+        value: value,
+        placeholder: "/path/to/repository",
+        "aria-label": "Repository folder",
+        className: FIELD_INPUT,
+        onChange: (event) => onChange(event.target.value),
+        onKeyDown: (event) => { if (event.key === "Enter" && !opening) onOpen() }
+      }),
+      h(Button, {
+        "data-testid": "workspace-open-button",
+        size: "sm",
+        variant: "default",
+        disabled: opening || !String(value || "").trim(),
+        onClick: onOpen
+      }, opening ? "Opening…" : "Open folder")),
+    error
+      ? h("div", {
+        "data-testid": "workspace-open-error",
+        role: "alert",
+        style: { border: "1px solid var(--ui-warning, #d29922)", borderRadius: 6,
+          padding: "8px 10px", color: "var(--ui-warning, #d29922)" }
+      }, error)
+      : null)
+}
+
+
 /** The page: loads the project list, then the view the nav state asks for. */
 function ProductPage({ ctx }) {
   const [nav, setNav] = useState(initialState)
   const [projects, setProjects] = useState([])
   const [projectsLoading, setProjectsLoading] = useState(true)
   const [bootError, setBootError] = useState("")
+  const [bootCode, setBootCode] = useState("")
+  const [openPath, setOpenPath] = useState("")
+  const [openError, setOpenError] = useState("")
+  const [opening, setOpening] = useState(false)
   const [states, setStates] = useState(null)
   const [decks, setDecks] = useState(null)
   const [entriesLoading, setEntriesLoading] = useState(false)
@@ -1357,7 +1329,6 @@ function ProductPage({ ctx }) {
   const [detail, setDetail] = useState(null)
   const [detailLoading, setDetailLoading] = useState(false)
   const [detailError, setDetailError] = useState("")
-  const [dialogOpen, setDialogOpen] = useState(false)
   const [kindSel, setKindSel] = useState([])
 
   const project = nav.project || ""
@@ -1367,11 +1338,15 @@ function ProductPage({ ctx }) {
   useEffect(() => {
     let alive = true
     setProjectsLoading(true)
-    Promise.resolve(ctx.rest("/projects"))
+    // PATH_KEY is a UI pointer to a folder the user opened, not product state;
+    // the server re-reads it on every boot and drops it if it no longer exists.
+    const rememberedPath = (ctx.storage && ctx.storage.get(PATH_KEY, "")) || ""
+    Promise.resolve(ctx.rest(projectsPath(rememberedPath)))
       .then((payload) => {
         if (!alive) return
         const list = (payload && payload.projects) || []
         setBootError("")
+        setBootCode("")
         setProjects(list)
         setNav((previous) => {
           if (list.some((entry) => entry.slug === previous.project)) return previous
@@ -1385,6 +1360,7 @@ function ProductPage({ ctx }) {
       .catch((failure) => {
         if (!alive) return
         setProjects([])
+        setBootCode(errorCode(failure))
         setBootError(errorMessage(failure))
       })
       .finally(() => { if (alive) setProjectsLoading(false) })
@@ -1460,32 +1436,38 @@ function ProductPage({ ctx }) {
     if (ctx.storage) ctx.storage.set(STORAGE_KEY, slug)
     setNav((previous) => navReducer(previous, { type: "selectProject", slug }))
   }
+  // Open a folder: one read-only GET. The path is remembered as a UI pointer
+  // (PATH_KEY) so the page can reopen it; it is never treated as product state.
+  const openFolder = async () => {
+    const typed = String(openPath || "").trim()
+    if (!typed) {
+      setOpenError("Enter the path of a repository with .david/config.yaml.")
+      return
+    }
+    setOpening(true)
+    setOpenError("")
+    try {
+      const row = workspaceRow(await ctx.rest(openWorkspacePath(typed)))
+      if (!row.slug) throw new Error("The backend returned no workspace for that path.")
+      if (ctx.storage) ctx.storage.set(PATH_KEY, row.root || typed)
+      setProjects((previous) => previous.some((entry) => entry.slug === row.slug)
+        ? previous : previous.concat([row]))
+      setOpenPath("")
+      pickProject(row.slug)
+    } catch (failure) {
+      // The typed error carries david's fix verbatim ("david init" when .david/
+      // is missing), so the folder box teaches instead of failing silently.
+      setOpenError(errorMessage(failure))
+    } finally {
+      setOpening(false)
+    }
+  }
   const openView = (view) => setNav((previous) => navReducer(previous, { type: "selectView", view }))
   const openTab = (tab) => setNav((previous) => navReducer(previous, { type: "selectTab", tab }))
   const setFeatureMode = (mode) =>
     setNav((previous) => navReducer(previous, { type: "setFeatureMode", mode }))
   const selectEntry = (ref) => setNav((previous) => navReducer(previous, { type: "select", ref }))
   const closeDetail = () => setNav((previous) => navReducer(previous, { type: "clearSelection" }))
-  const openDialog = () => setDialogOpen(true)
-  const closeDialog = () => setDialogOpen(false)
-
-  // the ONE write: POST /projects, then select what the server created (A26/A33)
-  const createProject = (payload) =>
-    Promise.resolve(ctx.rest("/projects", { method: "POST", body: JSON.stringify(payload) }))
-      .then((created) => {
-        const row = {
-          slug: created.slug,
-          name: created.name,
-          root: created.root || null,
-          active: false
-        }
-        setProjects((previous) =>
-          (previous.some((entry) => entry.slug === row.slug) ? previous : previous.concat([row])))
-        pickProject(row.slug)
-        setDialogOpen(false)
-        return created
-      })
-
   // A payload is only shown for the project (and, for entries, the kind) it was
   // loaded for: switching project or view must not paint the previous data even
   // for a frame while the next request is in flight.
@@ -1520,27 +1502,19 @@ function ProductPage({ ctx }) {
 
   const content = () => {
     if (bootError) {
-      return h(ErrorState, {
-        title: "Backend not reachable",
-        message: bootError,
-        description: bootError
-      })
+      return bootCode
+        ? h(DavidBanner, { code: bootCode, message: bootError })
+        : h(ErrorState, { title: "The backend could not be reached", message: bootError, description: bootError })
     }
     if (!project) {
       if (projectsLoading) return h(Loader, null)
-      return h("div", { className: "flex h-full flex-col items-center justify-center gap-3" },
-        h(EmptyState, {
-          title: "No projects yet",
-          description: "Create a project to hold requirements, criteria, features, specs and documents."
-        }),
-        h(Button, {
-          size: "sm",
-          variant: "default",
-          "data-testid": "new-project-empty",
-          "data-write": "1",
-          onClick: openDialog
-        }, h("span", { className: "flex items-center gap-1" },
-          h(Codicon, { name: "add", size: "0.8rem" }), "New project")))
+      return h(NoWorkspaceState, {
+        value: openPath,
+        onChange: setOpenPath,
+        onOpen: openFolder,
+        opening,
+        error: openError
+      })
     }
     if (nav.view === "features" && nav.featureMode === "graph") {
       if (graphLoading && !graphOne) return h(Loader, null)
@@ -1561,7 +1535,7 @@ function ProductPage({ ctx }) {
       return h(EmptyState, {
         title: nav.tab === "all" ? "Nothing here yet" : "Nothing in " + stateLabel(nav.tab),
         description: nav.tab === "all"
-          ? "Add one with hermes product add."
+          ? "Add one with david new, then edit its item file."
           : "No entry of this kind is in that state."
       })
     }
@@ -1572,37 +1546,11 @@ function ProductPage({ ctx }) {
         gap: 8,
         alignContent: "start"
       }
-    }, visible.map((entry) => h(Card, { key: entry.ref, entry, kind, onSelect: selectEntry, onTogglePin: togglePin })))
-  }
-
-  // The page's only write. Optimistic: flip the cached flag so the sort and the icon move
-  // together, then send it; a failure puts the error on the page and the next load wins.
-  const togglePin = (entry, kindOf) => {
-    if (!project) return
-    const next = !entry.pinned
-    setDecks((prev) => {
-      if (!prev) return prev
-      const deck = prev.byKind[kindOf]
-      if (!deck || !deck.entries) return prev
-      return {
-        project: prev.project,
-        byKind: {
-          ...prev.byKind,
-          [kindOf]: {
-            ...deck,
-            entries: deck.entries.map((each) => (each.ref === entry.ref ? { ...each, pinned: next } : each))
-          }
-        }
-      }
-    })
-    Promise.resolve(ctx.rest(
-      "/project/" + project + "/entry/" + encodeURIComponent(entry.ref) + "/pin?pinned=" + (next ? 1 : 0),
-      { method: "POST" }
-    )).catch((failure) => { setEntriesError(errorMessage(failure)) })
+    }, visible.map((entry) => h(Card, { key: entry.ref, entry, kind, onSelect: selectEntry })))
   }
 
   return h("div", { className: "relative flex h-full min-h-0 flex-col" },
-    h(ProjectSwitcher, { projects, slug: project, onPick: pickProject, onNew: openDialog }),
+    h(ProjectSwitcher, { projects, slug: project, onPick: pickProject }),
 
     // pt-4 (not the symmetric py-2): the focus strip needs air under the app's header band,
     // where the project switcher is contributed — it read as part of that row.
@@ -1649,15 +1597,13 @@ function ProductPage({ ctx }) {
         onClose: closeDetail,
         loadBody: (ref) => ctx.rest(bodyPath(project, ref))
       })
-      : null,
-
-    h(NewProjectDialog, { open: dialogOpen, onClose: closeDialog, onCreate: createProject }))
+      : null)
 }
 
 const plugin = {
   id: "product",
   name: "Product",
-  description: "Product knowledge for a project — requirements, criteria, features, specs and documents as cards, the PRD as markdown, and the feature graph.",
+  description: "Product knowledge from david — requirements, criteria, features, specs and documents as cards, and the feature graph.",
   register(ctx) {
     ctx.registerMany([
       {

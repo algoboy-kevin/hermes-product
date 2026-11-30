@@ -1,0 +1,333 @@
+feature_requirement:
+- [1, 1]
+- [2, 2]
+- [2, 4]
+- [2, 5]
+- [3, 3]
+- [3, 9]
+- [4, 6]
+- [4, 7]
+- [4, 8]
+- [4, 11]
+- [5, 10]
+- [5, 19]
+- [6, 13]
+- [7, 12]
+- [8, 14]
+- [9, 15]
+- [10, 16]
+- [11, 17]
+- [11, 18]
+- [11, 20]
+- [11, 25]
+- [12, 21]
+- [13, 22]
+- [13, 23]
+- [14, 24]
+spec_requirement:
+- [1, 1]
+- [1, 2]
+- [1, 3]
+- [1, 9]
+- [1, 10]
+- [1, 15]
+- [1, 19]
+- [1, 21]
+- [2, 2]
+- [2, 3]
+- [2, 4]
+- [2, 7]
+- [2, 8]
+- [2, 9]
+- [2, 22]
+- [2, 23]
+- [3, 13]
+- [4, 2]
+- [4, 5]
+- [4, 6]
+- [4, 7]
+- [4, 10]
+- [4, 11]
+- [4, 14]
+- [4, 17]
+- [4, 18]
+- [4, 20]
+- [4, 24]
+- [5, 12]
+- [6, 16]
+- [7, 25]
+feature_spec:
+- [1, 1]
+- [2, 1]
+- [2, 2]
+- [2, 4]
+- [3, 1]
+- [3, 2]
+- [4, 2]
+- [4, 4]
+- [5, 1]
+- [5, 4]
+- [6, 3]
+- [7, 5]
+- [8, 4]
+- [9, 1]
+- [10, 6]
+- [11, 4]
+feature_dependency:
+- [2, 1, false]
+- [3, 2, false]
+- [4, 3, false]
+- [5, 2, false]
+- [6, 2, false]
+- [7, 3, false]
+- [8, 4, false]
+- [9, 3, false]
+- [11, 3, false]
+- [11, 5, false]
+requirement_dependency: []
+spec_dependency: []
+doc_link:
+- [1, feature, 8]
+- [1, requirement, 14]
+- [1, spec, 4]
+- [2, feature, 11]
+- [2, requirement, 17]
+- [2, requirement, 18]
+- [2, requirement, 20]
+- [4, criterion, 23]
+- [4, feature, 4]
+- [4, feature, 8]
+- [4, requirement, 6]
+- [4, requirement, 7]
+- [4, requirement, 14]
+- [5, requirement, 2]
+- [5, requirement, 5]
+- [5, requirement, 7]
+- [5, requirement, 8]
+- [5, requirement, 10]
+- [5, requirement, 13]
+- [6, requirement, 17]
+- [6, requirement, 18]
+- [6, requirement, 19]
+- [6, requirement, 20]
+- [6, requirement, 21]
+- [6, requirement, 22]
+- [6, requirement, 23]
+- [6, requirement, 24]
+- [6, requirement, 25]
+external_link:
+- entity_type: criterion
+  entity_id: 43
+  system: kanban
+  external_id: hermes-product/t_3a8f4fc0
+  role: tracks
+- entity_type: feature
+  entity_id: 1
+  system: kanban
+  external_id: hermes-product/t_95c9861b
+  role: implements
+- entity_type: feature
+  entity_id: 1
+  system: kanban
+  external_id: hermes-product/t_f0dad19f
+  role: implements
+- entity_type: feature
+  entity_id: 2
+  system: kanban
+  external_id: hermes-product/t_7e2e0539
+  role: implements
+- entity_type: feature
+  entity_id: 2
+  system: kanban
+  external_id: hermes-product/t_95c9861b
+  role: implements
+- entity_type: feature
+  entity_id: 3
+  system: kanban
+  external_id: hermes-product/t_aea2822d
+  role: implements
+- entity_type: feature
+  entity_id: 4
+  system: kanban
+  external_id: hermes-product/t_111dac68
+  role: implements
+- entity_type: feature
+  entity_id: 4
+  system: kanban
+  external_id: hermes-product/t_44719432
+  role: implements
+- entity_type: feature
+  entity_id: 4
+  system: kanban
+  external_id: hermes-product/t_70b2f76e
+  role: implements
+- entity_type: feature
+  entity_id: 4
+  system: kanban
+  external_id: hermes-product/t_7fd35d18
+  role: implements
+- entity_type: feature
+  entity_id: 4
+  system: kanban
+  external_id: hermes-product/t_ccd89a0d
+  role: implements
+- entity_type: feature
+  entity_id: 5
+  system: kanban
+  external_id: hermes-product/t_3c0a0a3d
+  role: implements
+- entity_type: feature
+  entity_id: 5
+  system: kanban
+  external_id: hermes-product/t_6e216fba
+  role: implements
+- entity_type: feature
+  entity_id: 6
+  system: kanban
+  external_id: hermes-product/t_222c1ecd
+  role: implements
+- entity_type: feature
+  entity_id: 7
+  system: kanban
+  external_id: hermes-product/t_91742623
+  role: implements
+- entity_type: feature
+  entity_id: 7
+  system: kanban
+  external_id: hermes-product/t_c183920c
+  role: implements
+- entity_type: feature
+  entity_id: 8
+  system: kanban
+  external_id: hermes-product/t_670340eb
+  role: implements
+- entity_type: feature
+  entity_id: 8
+  system: kanban
+  external_id: hermes-product/t_ccd89a0d
+  role: implements
+- entity_type: feature
+  entity_id: 9
+  system: kanban
+  external_id: hermes-product/t_34679c3d
+  role: implements
+- entity_type: feature
+  entity_id: 9
+  system: kanban
+  external_id: hermes-product/t_4abdfee7
+  role: implements
+- entity_type: feature
+  entity_id: 9
+  system: kanban
+  external_id: hermes-product/t_a0275f86
+  role: implements
+- entity_type: feature
+  entity_id: 10
+  system: kanban
+  external_id: hermes-product/t_0a6f6305
+  role: implements
+- entity_type: feature
+  entity_id: 10
+  system: kanban
+  external_id: hermes-product/t_12c1203f
+  role: implements
+- entity_type: feature
+  entity_id: 10
+  system: kanban
+  external_id: hermes-product/t_46ff227a
+  role: implements
+- entity_type: feature
+  entity_id: 11
+  system: kanban
+  external_id: hermes-product/t_3860c1c3
+  role: implements
+- entity_type: feature
+  entity_id: 11
+  system: kanban
+  external_id: hermes-product/t_3a8f4fc0
+  role: implements
+- entity_type: feature
+  entity_id: 11
+  system: kanban
+  external_id: hermes-product/t_3c0a0a3d
+  role: implements
+- entity_type: feature
+  entity_id: 11
+  system: kanban
+  external_id: hermes-product/t_8102e2a0
+  role: implements
+- entity_type: feature
+  entity_id: 11
+  system: kanban
+  external_id: hermes-product/t_d3ac3414
+  role: implements
+- entity_type: feature
+  entity_id: 12
+  system: kanban
+  external_id: hermes-product/t_3c0a0a3d
+  role: implements
+- entity_type: feature
+  entity_id: 12
+  system: kanban
+  external_id: hermes-product/t_7ac9ae2f
+  role: implements
+- entity_type: feature
+  entity_id: 13
+  system: kanban
+  external_id: hermes-product/t_3c0a0a3d
+  role: implements
+- entity_type: feature
+  entity_id: 13
+  system: kanban
+  external_id: hermes-product/t_7d66f031
+  role: implements
+- entity_type: feature
+  entity_id: 14
+  system: kanban
+  external_id: hermes-product/t_3c0a0a3d
+  role: implements
+- entity_type: feature
+  entity_id: 14
+  system: kanban
+  external_id: hermes-product/t_4f5756df
+  role: implements
+- entity_type: requirement
+  entity_id: 17
+  system: kanban
+  external_id: hermes-product/t_d3ac3414
+  role: tracks
+- entity_type: requirement
+  entity_id: 18
+  system: kanban
+  external_id: hermes-product/t_d3ac3414
+  role: tracks
+- entity_type: requirement
+  entity_id: 20
+  system: kanban
+  external_id: hermes-product/t_d3ac3414
+  role: tracks
+- entity_type: requirement
+  entity_id: 21
+  system: kanban
+  external_id: hermes-product/t_7ac9ae2f
+  role: tracks
+- entity_type: requirement
+  entity_id: 22
+  system: kanban
+  external_id: hermes-product/t_7d66f031
+  role: tracks
+- entity_type: requirement
+  entity_id: 23
+  system: kanban
+  external_id: hermes-product/t_7d66f031
+  role: tracks
+- entity_type: requirement
+  entity_id: 24
+  system: kanban
+  external_id: hermes-product/t_4f5756df
+  role: tracks
+- entity_type: requirement
+  entity_id: 25
+  system: kanban
+  external_id: hermes-product/t_3a8f4fc0
+  role: tracks

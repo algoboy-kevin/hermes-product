@@ -33,6 +33,8 @@ def api_with_imposters(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
     root = str(API_FILE.parent.parent)
     monkeypatch.setattr(sys, "path", [p for p in sys.path if p != root])
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("HERMES_PRODUCT_WORKSPACE_ROOTS", str(tmp_path / "empty"))
+    monkeypatch.setenv("DAVID_WORKSPACE", "")
     name = "hermes_dashboard_plugin_product"                  # the host's module name
     spec = importlib.util.spec_from_file_location(name, API_FILE)
     module = importlib.util.module_from_spec(spec)
@@ -49,13 +51,15 @@ def test_api_loads_and_serves_with_foreign_store_and_graph_modules(api_with_impo
     app.include_router(api_with_imposters.router, prefix="/api/plugins/product")
     client = TestClient(app)
     assert client.get("/api/plugins/product/info").status_code == 200
-    created = client.post("/api/plugins/product/projects", json={"slug": "shop", "name": "Shop"})
-    assert created.status_code == 201, created.text
+    refused = client.post("/api/plugins/product/projects", json={"slug": "shop", "name": "Shop"})
+    assert refused.status_code == 409, refused.text
+    assert "david init" in refused.json()["error"]
     listed = client.get("/api/plugins/product/projects")
     assert listed.status_code == 200, listed.text
-    assert [p["slug"] for p in listed.json()["projects"]] == ["shop"]
+    # with no workspace on disk there is nothing to list; no store is consulted
+    assert listed.json() == {"projects": []}
     graph = client.get("/api/plugins/product/project/shop/graph")
-    assert graph.status_code == 200, graph.text
+    assert graph.status_code == 404, graph.text
 
 
 def test_foreign_modules_are_left_untouched(api_with_imposters) -> None:

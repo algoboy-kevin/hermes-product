@@ -1,70 +1,65 @@
 ---
 name: using-product
-description: "Use when a repo has a product store (R#/F#/S#) or plan work."
+description: "Use when reading the repo's david product model in docs/."
 ---
 
-# Using the product store
+# Using the product model (david)
 
-Product knowledge (R#/A#/F#/S#/DOC# entries) lives in the product store, not in
-docs. Status lives in rows; documents hold bodies and rationale only.
+A repo's product truth is its `docs/` item files, read and checked by `david`. The
+`hermes-product` page only renders what `david` says; do not read product state from the page,
+the plugin or `~/.hermes/product/product.db` (frozen history).
 
-## Before you read or grep
+Kinds: R# requirements, F# features, S# specs, REV# reviews, DOC# documents, and the PRD at
+`docs/PRD.md` (not citable by id). `david` takes no `--project`: run it from the repo root.
 
-Run these first, from inside the project, before reading or grepping documents:
+R1–R16 and F1–F10 are retired in v1.0.0: those store-era capabilities were deleted by HP-49 and
+are owned by `david` (DOC10 §2). Their items remain as the record of v0.1, not as live behaviour.
+This plugin registers no agent tools and no CLI verbs; use the `david` verbs below instead.
+
+## Start here
 
 ```bash
-hermes product trace <REF>    # everything connected to an entry
-hermes product next           # what to work on next
-hermes product lint           # what is inconsistent
+david status     # counts, progress, reviews, next action, problems
+david next       # the one action david would take, why, and what to read
+david check     # references, ids, cycles, gates, evidence; 0 errors required
 ```
 
-`trace` first for the entry you were pointed at; `next` before picking work; `lint` before trusting consistency.
+`status` first, `next` before picking work, `check` before calling anything done.
 
-## Choosing the project
+## Reading items
 
-`--project SLUG` names the project explicitly; without it, the project whose root contains the working directory is used. `hermes product project list` shows all.
-
-## Reading the compact output
-
-One line per item:
-
-```
-R3  approved  must  mvp  title  F:..  S:..  A:2/4
+```bash
+david list [R|F|S|REV|DOC] [--phase P]   # one line per item
+david show REF                            # one item's detail
+david show REF --body [--section H] [--max-chars N]
+david trace REF                           # everything connected to REF
+david graph [--critical]                  # feature dependency graph
 ```
 
-ref, status, priority/layer, phase, title, then links (`F:`/`S:`/`R:`) and
-criteria progress (`A:passed/total`). `show <REF>` prints full detail (statement,
-criteria, notes, history). Text is read separately, always bounded: an R#/F#/S#
-body with `show <REF> --body --section H --max-chars N`, or a DOC with `doc read DOCn ...` (both report truncation).
+Add `--json` for structure. `list` and `graph` output has no `schema` field; the others
+carry `schema: 1`. Read prose with `show REF --body`, bounded by `--section` and `--max-chars`.
+Never paste whole bodies into context. A `--section` that matches no heading fails with
+`unresolved_section`.
 
-## Where text goes
+## Changing an item
 
-- Text defining ONE entry (a spec's contract, a feature's boundary) is that entry's body: `add S ... --body-file F`, `set S3 --body-file F`.
-- Text about the project or evidence (PRD, UX review, run report) is a DOC.
-- A# has no body; a refused `--body` is an error, never a silent drop.
+```bash
+david set REF state=VALUE [reason="..."]
+```
 
-## Rules
-
-- Status lives in rows, never in documents.
-- An entry is `verified`/`done` only from its criteria: passed or waived with evidence. A finished card is not proof.
-- Never hand-edit exported YAML to change status.
-- Changes go through `set`/`link` (validated: exit 1, naming the missing field).
+`set` writes only that item's state line, after the gates pass. A refusal names the file and
+the fix, exits 1, and leaves the file untouched. Derived states (a spec's `verified`) are
+refused; `david check` decides them. Never hand-edit a state line.
 
 ## Cards
 
-A card that does work for an entry carries `product: F# R#` in its body. When you
-close such a card, run `hermes product sync --board SLUG` (dry run), read it, then
-add `--apply`. Sync moves execution statuses only, never `verified` or `shipped`.
+A card that works on an item names the item's id in its body. `david sync` reads a cards JSON
+file and prints proposed moves without writing; apply an accepted one with `david set`.
 
-## Faster: apply a plan
+## Rules
 
-`hermes product apply plan.yaml` runs `ops` of add/set/link/unlink in ONE process, `$alias`
-naming an earlier `add ... as:`; `--dry-run` rehearses, one bad op refuses the whole batch.
-
-## Verbs that exist
-
-project (add/list/use), add, set, link/unlink, show, list, trace, next, lint,
-graph, doc read, scan-prd, export, import, apply, sync.
-
-## Full specification
-`docs/specs/S4-tool-behavior.md` of the product repo.
+- Status lives in item files, never in prose or in a card.
+- `verified` or `done` only from criteria that are passed, or waived with a cited decision.
+- Evidence must resolve to a repo line; `david check --rev GITREV` tests it at a revision.
+- The managed `agents_block_missing` warning is gone: the AGENTS.md block is present (HP-53).
+  `david init` owns that block; this plugin does not write it.

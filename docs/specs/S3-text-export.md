@@ -12,6 +12,8 @@ body: ""
 
 # S3 Text export and import
 
+> **Retired in v1.0.0 (HP-49).** This spec describes the v0.1 store data model, which was deleted. No successor spec exists to name in `superseded_by`: the model is owned by david's `.david/schema/` and the split is recorded in [DOC10](../supporting/DOC10-architecture.md) §2. The state stays `implemented` because the schema allows no honest successor without a target. Kept as the record of what v0.1 did.
+
 `draft | requirements R13 | features F6`
 
 Goal: the whole project as plain text that diffs cleanly in git, and a lossless way back.

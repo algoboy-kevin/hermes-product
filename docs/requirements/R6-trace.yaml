@@ -4,7 +4,8 @@ statement: Given one entry, the system shall list everything connected to it acr
 rationale: Delivered requirement of the hermes-product PRD (DOC3), built by the HP cards and covered by tests on main; origin derived/import, not individually owner-ruled (HP-33 adds the origin field).
 priority: must
 phase: mvp
-state: done
+state: dropped
+state_reason: "retired in v1.0.0: the store-era capability was deleted and is owned by david (DOC10 §2)"
 features:
 - F4
 needs: []
@@ -12,7 +13,7 @@ blocked: false
 criteria:
 - id: R6.1
   text: Given R3 with features, specs, criteria and a card, when `trace R3` runs, then all four kinds are listed.
-  state: passed
-  evidence: '"def test_trace_r_lists_four_kinds(shop, capsys) -> None:" -- tests/test_trace.py:74'
+  state: not_run
+  evidence: ""
   evidence_level: unit
 body: ''

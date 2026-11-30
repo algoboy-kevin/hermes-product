@@ -12,6 +12,8 @@ body: ""
 
 # S1 Data model
 
+> **Retired in v1.0.0 (HP-49).** This spec describes the v0.1 store data model, which was deleted. No successor spec exists to name in `superseded_by`: the model is owned by david's `.david/schema/` and the split is recorded in [DOC10](../supporting/DOC10-architecture.md) §2. The state stays `implemented` because the schema allows no honest successor without a target. Kept as the record of what v0.1 did.
+
 `draft | requirements R1,R2,R3,R9,R10,R15 | features F1,F2,F3,F5,F9`
 
 Version 0.5 (schema v3: entity bodies, section 3.1; open DOC kinds). Supersedes the 0.2 draft of the traceability data specification; section "Changes" lists why.
