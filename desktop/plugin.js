@@ -50,6 +50,34 @@ import {
 
 const ROUTE = "/product"
 const STORAGE_KEY = "project"
+// UI preference only: a pointer to the folder the user opened. It is never
+// product state — david owns workspaces and every read re-checks this path.
+const PATH_KEY = "workspacePath"
+
+/** What a person needs to see when discovery finds nothing (HP-54). */
+const NO_WORKSPACE = {
+  title: "No david workspace found",
+  description: "The Product page reads requirements, criteria, features, specs and"
+    + " documents from a repository that has a .david/config.yaml created by david.",
+  command: "david init",
+  hint: "Run it inside the repository, then open that folder here."
+}
+
+/** The boot GET. A remembered path travels as a pointer, never as product state. */
+const projectsPath = (remembered) => remembered && /^(\/|~|[A-Za-z]:\\)/.test(String(remembered))
+  ? "/projects?path=" + encodeURIComponent(remembered)
+  : "/projects"
+
+/** The read-only GET that opens one workspace by path. */
+const openWorkspacePath = (path) => "/workspaces?path=" + encodeURIComponent(path)
+
+/** /workspaces returns the same row shape /projects does. */
+const workspaceRow = (payload) => ({
+  slug: String((payload && payload.slug) || ""),
+  name: String((payload && payload.name) || ""),
+  root: String((payload && payload.root) || ""),
+  active: Boolean(payload && payload.active)
+})
 
 // ===== core (pure, exported for tests) =====
 /* No React, no SDK, no I/O in this block: it is the half of the page that can be
@@ -460,6 +488,11 @@ export const core = {
   errorMessage,
   bodySizeLabel,
   bodyPath,
+  NO_WORKSPACE,
+  PATH_KEY,
+  projectsPath,
+  openWorkspacePath,
+  workspaceRow,
   layoutGraph,
   NODE_W,
   NODE_H
@@ -1224,6 +1257,58 @@ function DocModal({ detail, loading, error, onClose, loadBody }) {
 
 
 
+/**
+ * Zero workspaces is an instruction, not a spinner. Name what the page needs,
+ * print the exact command david owns, and offer a read-only folder box. The
+ * whole picker is one GET; no control here writes a workspace.
+ */
+function NoWorkspaceState({ value, onChange, onOpen, opening, error }) {
+  return h("div", {
+    "data-testid": "no-workspace",
+    role: "status",
+    style: { display: "flex", flexDirection: "column", gap: 12, maxWidth: 560,
+      margin: "8px 4px", color: UI.text, fontSize: 12, lineHeight: 1.5 }
+  },
+    h(EmptyState, { title: NO_WORKSPACE.title, description: NO_WORKSPACE.description }),
+    h("div", { "data-testid": "no-workspace-help" },
+      h("code", {
+        "data-testid": "david-init-command",
+        style: { background: UI.chip, border: "1px solid " + UI.stroke, borderRadius: 4,
+          padding: "2px 6px", fontFamily: "monospace" }
+      }, NO_WORKSPACE.command),
+      h("span", { style: { marginLeft: 8 } }, NO_WORKSPACE.hint)),
+    h("div", {
+      "data-testid": "workspace-picker",
+      style: { display: "flex", alignItems: "center", gap: 8 }
+    },
+      h("input", {
+        "data-testid": "workspace-path-input",
+        type: "text",
+        value: value,
+        placeholder: "/path/to/repository",
+        "aria-label": "Repository folder",
+        className: FIELD_INPUT,
+        onChange: (event) => onChange(event.target.value),
+        onKeyDown: (event) => { if (event.key === "Enter" && !opening) onOpen() }
+      }),
+      h(Button, {
+        "data-testid": "workspace-open-button",
+        size: "sm",
+        variant: "default",
+        disabled: opening || !String(value || "").trim(),
+        onClick: onOpen
+      }, opening ? "Opening…" : "Open folder")),
+    error
+      ? h("div", {
+        "data-testid": "workspace-open-error",
+        role: "alert",
+        style: { border: "1px solid var(--ui-warning, #d29922)", borderRadius: 6,
+          padding: "8px 10px", color: "var(--ui-warning, #d29922)" }
+      }, error)
+      : null)
+}
+
+
 /** The page: loads the project list, then the view the nav state asks for. */
 function ProductPage({ ctx }) {
   const [nav, setNav] = useState(initialState)
@@ -1231,6 +1316,9 @@ function ProductPage({ ctx }) {
   const [projectsLoading, setProjectsLoading] = useState(true)
   const [bootError, setBootError] = useState("")
   const [bootCode, setBootCode] = useState("")
+  const [openPath, setOpenPath] = useState("")
+  const [openError, setOpenError] = useState("")
+  const [opening, setOpening] = useState(false)
   const [states, setStates] = useState(null)
   const [decks, setDecks] = useState(null)
   const [entriesLoading, setEntriesLoading] = useState(false)
@@ -1250,7 +1338,10 @@ function ProductPage({ ctx }) {
   useEffect(() => {
     let alive = true
     setProjectsLoading(true)
-    Promise.resolve(ctx.rest("/projects"))
+    // PATH_KEY is a UI pointer to a folder the user opened, not product state;
+    // the server re-reads it on every boot and drops it if it no longer exists.
+    const rememberedPath = (ctx.storage && ctx.storage.get(PATH_KEY, "")) || ""
+    Promise.resolve(ctx.rest(projectsPath(rememberedPath)))
       .then((payload) => {
         if (!alive) return
         const list = (payload && payload.projects) || []
@@ -1345,6 +1436,32 @@ function ProductPage({ ctx }) {
     if (ctx.storage) ctx.storage.set(STORAGE_KEY, slug)
     setNav((previous) => navReducer(previous, { type: "selectProject", slug }))
   }
+  // Open a folder: one read-only GET. The path is remembered as a UI pointer
+  // (PATH_KEY) so the page can reopen it; it is never treated as product state.
+  const openFolder = async () => {
+    const typed = String(openPath || "").trim()
+    if (!typed) {
+      setOpenError("Enter the path of a repository with .david/config.yaml.")
+      return
+    }
+    setOpening(true)
+    setOpenError("")
+    try {
+      const row = workspaceRow(await ctx.rest(openWorkspacePath(typed)))
+      if (!row.slug) throw new Error("The backend returned no workspace for that path.")
+      if (ctx.storage) ctx.storage.set(PATH_KEY, row.root || typed)
+      setProjects((previous) => previous.some((entry) => entry.slug === row.slug)
+        ? previous : previous.concat([row]))
+      setOpenPath("")
+      pickProject(row.slug)
+    } catch (failure) {
+      // The typed error carries david's fix verbatim ("david init" when .david/
+      // is missing), so the folder box teaches instead of failing silently.
+      setOpenError(errorMessage(failure))
+    } finally {
+      setOpening(false)
+    }
+  }
   const openView = (view) => setNav((previous) => navReducer(previous, { type: "selectView", view }))
   const openTab = (tab) => setNav((previous) => navReducer(previous, { type: "selectTab", tab }))
   const setFeatureMode = (mode) =>
@@ -1391,9 +1508,12 @@ function ProductPage({ ctx }) {
     }
     if (!project) {
       if (projectsLoading) return h(Loader, null)
-      return h(EmptyState, {
-        title: "No david workspace",
-        description: "Open a repository with .david/config.yaml; the Product page reads its items from david."
+      return h(NoWorkspaceState, {
+        value: openPath,
+        onChange: setOpenPath,
+        onOpen: openFolder,
+        opening,
+        error: openError
       })
     }
     if (nav.view === "features" && nav.featureMode === "graph") {

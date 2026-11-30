@@ -6,6 +6,7 @@ body store and no state column, and caches nothing:
 
   GET  /info                              plugin version, david schema, workspaces
   GET  /projects                          the discovered david workspaces
+  GET  /workspaces?path=…                  open one workspace by path (read-only)
   POST /projects                          refused (409): ``david init`` owns that
   GET  /project/{slug}/prd                the workspace's PRD markdown
   GET  /project/{slug}/states             workflow order per kind (from david status)
@@ -121,10 +122,12 @@ client = dc.DavidClient()
 
 
 # ------------------------------------------------------------------ plumbing
-def _error(status: int, message: str, code: str = "") -> JSONResponse:
+def _error(status: int, message: str, code: str = "", fix: str = "") -> JSONResponse:
     content: dict[str, Any] = {"error": message}
     if code:
         content["code"] = code
+    if fix:
+        content["fix"] = fix
     return JSONResponse(status_code=status, content=content)
 
 
@@ -136,16 +139,16 @@ def _guarded(handler: Callable) -> Callable:
         try:
             return handler(*args, **kwargs)
         except dc.DavidMissing as exc:
-            return _error(503, str(exc), exc.code)
+            return _error(503, str(exc), exc.code, exc.fix)
         except dc.SchemaTooNew as exc:
-            return _error(500, str(exc), exc.code)
+            return _error(500, str(exc), exc.code, exc.fix)
         except dc.NoWorkspace as exc:
-            return _error(404, str(exc), exc.code)
+            return _error(404, str(exc), exc.code, exc.fix)
         except dc.RefNotFound as exc:
-            return _error(404, str(exc), exc.code)
+            return _error(404, str(exc), exc.code, exc.fix)
         except dc.DavidError as exc:
             status = 400 if exc.code == "unresolved_section" else 502
-            return _error(status, str(exc), exc.code)
+            return _error(status, str(exc), exc.code, exc.fix)
         except ValueError as exc:
             return _error(400, str(exc))
 
@@ -153,6 +156,12 @@ def _guarded(handler: Callable) -> Callable:
 
 
 def _workspace(slug: str) -> Any:
+    # An explicitly opened workspace is addressed by a URL-safe token slug. It
+    # is re-read on every request — no server-side cache, so a directory that
+    # disappeared is a typed 404 on the next read.
+    opened = dc.slug_path(slug)
+    if opened is not None:
+        return dc.read_workspace(opened)
     for workspace in dc.discover_all():
         if workspace.slug == slug:
             return workspace
@@ -283,21 +292,68 @@ def info() -> dict:
 # -------------------------------------------------------------------- /projects
 @router.get("/projects")
 @_guarded
-def projects_list() -> dict:
+def projects_list(path: Optional[str] = Query(
+    default=None,
+    description="UI pointer: a workspace path the user opened earlier",
+)) -> dict:
     workspaces = dc.discover_all()
+    # The remembered path is a UI preference, not product state. Re-read it on
+    # every request so a workspace that vanished stops being offered at once.
+    pointer = path.strip() if path and path.strip() else ""
+    pointer_workspace: Any = None
+    if pointer:
+        try:
+            pointer_workspace = dc.read_workspace(pointer)
+        except dc.SchemaTooNew:
+            raise                        # never soften the version gate
+        except dc.DavidError:
+            pointer_workspace = None     # a broken workspace is not offered
+        if pointer_workspace is not None and all(
+            other.path != pointer_workspace.path for other in workspaces
+        ):
+            workspaces = sorted(workspaces + [pointer_workspace],
+                                key=lambda workspace: (workspace.slug, str(workspace.path)))
     if workspaces:
         # A workspace on disk is not proof that david can read it: the page's
         # boot request must surface a missing binary instead of an empty deck.
         client.status(workspaces[0])
     explicit = (os.environ.get("DAVID_WORKSPACE") or "").strip()
-    active_path = str(Path(explicit).expanduser().resolve()) if explicit else None
+    active_path = str(Path(explicit).expanduser().resolve()) if explicit else (
+        str(Path(pointer).expanduser().resolve()) if pointer else None
+    )
     active = next((w for w in workspaces if str(w.path) == active_path), None) or (
         workspaces[0] if workspaces else None)
-    return {"projects": [
-        {"slug": w.slug, "name": w.name, "root": str(w.path),
-         "active": active is not None and w.path == active.path}
-        for w in workspaces
-    ]}
+    rows = []
+    for w in workspaces:
+        # A path-pointer workspace must keep the token slug that /workspaces
+        # issued: discovery may not cover it on the next boot either.
+        opened_by_path = (pointer_workspace is not None and w.path == pointer_workspace.path
+                          and not (explicit and w.path == Path(explicit).expanduser().resolve()))
+        rows.append({
+            "slug": dc.workspace_slug(w.path) if opened_by_path else w.slug,
+            "name": w.name,
+            "root": str(w.path),
+            "active": active is not None and w.path == active.path,
+        })
+    return {"projects": rows}
+
+
+@router.get("/workspaces")
+@_guarded
+def workspace_open(path: str = Query(
+    ..., min_length=1, description="directory of a repository with .david/config.yaml"
+)) -> dict:
+    """Open one workspace by path. Read-only: david init owns workspace creation."""
+    # A missing .david/ raises NoWorkspace naming the exact `david init` fix;
+    # a newer schema stays a loud 500. Nothing is stored on the server.
+    workspace = dc.read_workspace(path)
+    client.status(workspace)             # a workspace david cannot read is not opened
+    return {
+        "slug": dc.workspace_slug(workspace.path),
+        "name": workspace.name,
+        "root": str(workspace.path),
+        "active": True,
+    }
 
 
 class NewProject(BaseModel):

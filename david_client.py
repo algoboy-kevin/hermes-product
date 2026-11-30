@@ -6,6 +6,11 @@ and a ``schema_version``), run one david verb as a subprocess with ``--json``, a
 validate the envelope that comes back. It imports nothing outside the standard
 library, caches nothing between reads, and never writes a product file.
 
+With no environment override, discovery looks one level below the process cwd,
+the git root above this plugin, and ``~/Documents/Github``. A workspace the user
+opens by explicit path gets a URL-safe token slug so the existing ``/project/…``
+routes can resolve it without the server remembering anything.
+
 Envelope quirks are deliberately handled as a contract, not assumed away:
 ``status``/``show``/``next``/``trace``/``check`` carry ``schema`` and ``ok``;
 ``list`` and ``graph`` may omit both. A present ``schema`` above
@@ -16,6 +21,7 @@ carrying david's own ``code``, ``message`` and ``fix`` so the page can show it.
 
 from __future__ import annotations
 
+import base64
 import json
 import os
 import re
@@ -139,7 +145,11 @@ def read_workspace(path: Path | str) -> Workspace:
     root = Path(path).expanduser().resolve()
     config = root / _CONFIG
     if not config.is_file():
-        raise NoWorkspace(f"no david workspace at {root} ({_CONFIG} is missing)")
+        raise NoWorkspace(
+            f"no .david/config.yaml found at {root}."
+            " Run david init in this repository, then reopen the Product page.",
+            fix=f"cd {root} && david init",
+        )
     try:
         text = config.read_text(encoding="utf-8")
     except OSError as exc:
@@ -177,17 +187,87 @@ def discover(start: Optional[Path | str] = None) -> Workspace:
     )
 
 
+def _git_root(start: Path) -> Optional[Path]:
+    """The git worktree containing ``start``, or None when git says there is none."""
+    try:
+        proc = subprocess.run(
+            ["git", "-C", str(start), "rev-parse", "--show-toplevel"],
+            capture_output=True, text=True, timeout=5, check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if proc.returncode != 0:
+        return None
+    text = proc.stdout.strip()
+    return Path(text) if text else None
+
+
+def default_roots() -> list[Path]:
+    """Where to look with no environment override, in priority order.
+
+    The plugin's process cwd is rarely where a person keeps repositories, so we
+    also try the git worktree above this plugin and the conventional GitHub
+    folder. An absent folder is skipped silently. Recomputed on every discovery.
+    """
+    roots = [Path.cwd()]
+    git_root = _git_root(Path(__file__).resolve().parent)
+    if git_root is not None:
+        roots.append(git_root)
+    github = Path.home() / "Documents" / "Github"
+    if github.is_dir():
+        roots.append(github)
+    unique: list[Path] = []
+    seen: set[Path] = set()
+    for root in roots:
+        key = root.resolve()
+        if key not in seen:
+            seen.add(key)
+            unique.append(root)
+    return unique
+
+
+def workspace_slug(path: Path | str) -> str:
+    """A URL-safe slug for a workspace opened by explicit path.
+
+    The page keeps the path as a UI preference (a pointer); this token lets the
+    existing ``/project/{slug}/…`` routes resolve it with no server-side state.
+    """
+    raw = str(Path(path).expanduser().resolve()).encode("utf-8")
+    return "path-" + base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=")
+
+
+def slug_path(slug: str) -> Optional[Path]:
+    """Reverse :func:`workspace_slug`; None for an ordinary config slug."""
+    if not slug.startswith("path-"):
+        return None
+    token = slug[len("path-"):]
+    if len(token) < 8:                   # a real token encodes an absolute path
+        return None
+    try:
+        raw = base64.urlsafe_b64decode(token + "=" * (-len(token) % 4))
+        text = raw.decode("utf-8")
+    except (ValueError, UnicodeDecodeError):
+        return None
+    path = Path(text)
+    return path if path.is_absolute() else None
+
+
 def discover_all(roots: Optional[Sequence[Path | str]] = None) -> list[Workspace]:
     """List workspaces the page can open, one level below each search root.
 
-    Sources, in order: ``DAVID_WORKSPACE`` (an explicit workspace), the argument,
-    ``HERMES_PRODUCT_WORKSPACE_ROOTS`` (os.pathsep-separated), then the cwd.
-    Nothing is cached: a removed workspace disappears on the next call.
+    Sources, in order: ``DAVID_WORKSPACE`` (an explicit workspace),
+    ``HERMES_PRODUCT_WORKSPACE_ROOTS`` (os.pathsep-separated roots), then
+    :func:`default_roots` (cwd, the plugin's git root, ``~/Documents/Github``).
+    Symlinked children are never followed and an unreadable root is skipped, not
+    raised. A broken workspace is not offered; a newer ``schema_version`` is
+    still refused loudly. Nothing is cached: a removed workspace disappears on
+    the next call.
     """
     explicit = os.environ.get("DAVID_WORKSPACE", "").strip()
     if roots is None:
         raw = os.environ.get("HERMES_PRODUCT_WORKSPACE_ROOTS", "")
-        roots = [part for part in raw.split(os.pathsep) if part.strip()] or [os.getcwd()]
+        configured = [part for part in raw.split(os.pathsep) if part.strip()]
+        roots = configured or default_roots()
     candidates: list[Path] = []
     if explicit:
         candidates.append(Path(explicit).expanduser())
@@ -197,10 +277,12 @@ def discover_all(roots: Optional[Sequence[Path | str]] = None) -> list[Workspace
             continue
         candidates.append(base)
         try:
-            children = sorted((child for child in base.iterdir() if child.is_dir()),
-                              key=lambda child: child.name)
+            children = sorted(
+                (child for child in base.iterdir() if child.is_dir() and not child.is_symlink()),
+                key=lambda child: child.name,
+            )
         except OSError:
-            children = []
+            children = []                 # an unreadable root is skipped, not raised
         candidates.extend(children)
     found: dict[Path, Workspace] = {}
     for candidate in candidates:
