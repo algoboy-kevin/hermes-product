@@ -35,17 +35,22 @@ part of this export.
 
 ## Where the store file is
 
-The store itself is `~/.hermes/product/product.db`. Nothing in the v1.0.0 model writes to it; legacy write paths are removed under HP-49.
-Legacy v0.1 modules still name it and some still read it until HP-49 removes them (see DOC11). Do not
-migrate it, do not write to it, and do not copy it back into the repository.
+The store itself is `~/.hermes/product/product.db`. The current plugin contains no store
+code at all: there is no module that reads, migrates or writes it (see DOC11). Do not
+copy it back into the repository.
 
 ## Regenerate this export
 
-The export reads the store and does not change it. Run it from the repository root:
+This snapshot was taken with the **v0.1 CLI**. That CLI and its `hermes product export`
+verb no longer ship with the plugin. To regenerate the export, check out the `v0.1.0`
+tag in a separate worktree and run its own CLI there:
 
 ```sh
+git worktree add /tmp/v01 v0.1.0
+cd /tmp/v01
 hermes product export --project hermes-product --out <tmpdir>
 ```
 
-Then copy the output into this directory. The command takes an `--out` directory with no
-default, so give it a fresh one. The export writes only to that directory.
+Then copy the output into this directory. That old export reads the frozen store and
+does not change it; it takes an `--out` directory with no default, so give it a fresh
+one. The current plugin never reads or writes the store.
