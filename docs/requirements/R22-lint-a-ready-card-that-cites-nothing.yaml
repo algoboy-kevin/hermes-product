@@ -4,7 +4,8 @@ statement: When a kanban card on a project's board is ready or running and cites
 rationale: 'Owner 2026-11-25: HP-29 and HP-30 reached ready with no requirement, feature or spec; nothing flagged it.'
 priority: should
 phase: v0.1
-state: done
+state: dropped
+state_reason: "retired in v1.0.0: HP-49 deleted the store-era module that carried it; the capability now lives in david (document kinds are free-form, `david check` reports findings, `david list --phase` scopes a release)"
 features:
 - F13
 needs: []
@@ -12,8 +13,8 @@ blocked: false
 criteria:
 - id: R22.1
   text: Given a ready card whose body has no R#/F#/S# reference, when lint runs, then it reports the card; given a card that cites one, it does not.
-  state: waived
-  evidence: '"- R22.1 - waived on the HP-49 ruling: tests/test_lint_cards.py was deleted; card lint is no longer a plugin verb, and david sync --cards only prints proposals." -- docs/supporting/DOC10-architecture.md:114'
+  state: not_run
+  evidence: ''
   evidence_level: staging
 body: |
   ## Notes

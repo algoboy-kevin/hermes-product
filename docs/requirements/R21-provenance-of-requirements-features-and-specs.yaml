@@ -4,7 +4,8 @@ statement: When a requirement, feature or spec is added, the system shall record
 rationale: 'Owner 2026-11-25: many specs and requirements he does not remember putting there; the store cannot tell his rulings from agent paraphrases.'
 priority: should
 phase: v0.1
-state: done
+state: dropped
+state_reason: "retired in v1.0.0: HP-49 deleted the store-era module that carried it; the capability now lives in david (document kinds are free-form, `david check` reports findings, `david list --phase` scopes a release)"
 features:
 - F12
 needs: []
@@ -12,8 +13,8 @@ blocked: false
 criteria:
 - id: R21.1
   text: Given an entry added without an origin option, when listed with an origin filter, then it appears under derived; given an owner ruling flag it appears under owner.
-  state: waived
-  evidence: '"- R21.1 - waived on the HP-49 ruling: tests/test_origin.py was deleted; provenance now lives in item bodies, not as a field or a list filter." -- docs/supporting/DOC10-architecture.md:113'
+  state: not_run
+  evidence: ''
   evidence_level: staging
 body: |
   ## Notes

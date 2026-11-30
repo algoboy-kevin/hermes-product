@@ -4,7 +4,8 @@ statement: When a document is added, the system shall accept the kinds release_n
 rationale: 'Owner 2026-11-25: label documents with an enum (release notes, prd, spec, run_log); is_prd only duplicated kind=prd.'
 priority: should
 phase: v0.1
-state: done
+state: dropped
+state_reason: "retired in v1.0.0: HP-49 deleted the store-era module that carried it; the capability now lives in david (document kinds are free-form, `david check` reports findings, `david list --phase` scopes a release)"
 features:
 - F5
 needs: []
@@ -12,8 +13,8 @@ blocked: false
 criteria:
 - id: R19.1
   text: Given a project, when `add DOC --kind release_notes` and `--kind run_log` run, then both are stored with that kind, and an unknown kind is refused with a message that lists them.
-  state: waived
-  evidence: '"- R19.1 - waived on the HP-49 ruling: tests/test_doc_kinds.py was deleted with the store CLI; the kinds remain in the page DOC_KINDS enum (tests/ui/core.test.mjs)." -- docs/supporting/DOC10-architecture.md:112'
+  state: not_run
+  evidence: ''
   evidence_level: staging
 body: |
   ## Notes

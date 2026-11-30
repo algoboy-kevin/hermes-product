@@ -2,7 +2,8 @@
 id: F14
 title: Release scope by phase
 layer: core
-state: shipped
+state: cut
+state_reason: "retired in v1.0.0: HP-49 deleted the store-era module that carried it; the capability now lives in david (document kinds are free-form, `david check` reports findings, `david list --phase` scopes a release)"
 needs: []
 optional_needs: []
 specs: []

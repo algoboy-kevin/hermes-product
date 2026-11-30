@@ -60,12 +60,12 @@ The 25 requirements below are the delivered corpus ported into individual item f
 | R16 | The plugin's own docs follow the model's markdown shape for a mechanical import. | [R16-documents-first.yaml](requirements/R16-documents-first.yaml) | retired in v1.0.0 |
 | R17 | One page reaches every view, with project switching and a rendered PRD landing. | [R17-desktop-navigation.yaml](requirements/R17-desktop-navigation.yaml) | live |
 | R18 | Entry kinds appear as state-filterable cards; features offer a graph toggle. | [R18-card-views-by-state.yaml](requirements/R18-card-views-by-state.yaml) | live |
-| R19 | Two more document kinds join the enum and show up in the unknown-kind refusal. | [R19-document-kinds-for-release-notes-and-run-logs.yaml](requirements/R19-document-kinds-for-release-notes-and-run-logs.yaml) | live |
+| R19 | Two more document kinds join the enum and show up in the unknown-kind refusal. | [R19-document-kinds-for-release-notes-and-run-logs.yaml](requirements/R19-document-kinds-for-release-notes-and-run-logs.yaml) | retired in v1.0.0 |
 | R20 | The Docs deck gets a kind filter after the state tabs, defaulting to All. | [R20-docs-deck-kind-filter.yaml](requirements/R20-docs-deck-kind-filter.yaml) | live |
-| R21 | Items record whether they came from the owner, a derivation or an import. | [R21-provenance-of-requirements-features-and-specs.yaml](requirements/R21-provenance-of-requirements-features-and-specs.yaml) | live |
-| R22 | A ready or running card that cites no entry is flagged. | [R22-lint-a-ready-card-that-cites-nothing.yaml](requirements/R22-lint-a-ready-card-that-cites-nothing.yaml) | live |
-| R23 | A card finished without first passing through review is flagged. | [R23-lint-a-card-completed-without-review.yaml](requirements/R23-lint-a-card-completed-without-review.yaml) | live |
-| R24 | Listing by phase narrows requirements and features to one release label. | [R24-list-a-release-s-scope-by-phase.yaml](requirements/R24-list-a-release-s-scope-by-phase.yaml) | live |
+| R21 | Items record whether they came from the owner, a derivation or an import. | [R21-provenance-of-requirements-features-and-specs.yaml](requirements/R21-provenance-of-requirements-features-and-specs.yaml) | retired in v1.0.0 |
+| R22 | A ready or running card that cites no entry is flagged. | [R22-lint-a-ready-card-that-cites-nothing.yaml](requirements/R22-lint-a-ready-card-that-cites-nothing.yaml) | retired in v1.0.0 |
+| R23 | A card finished without first passing through review is flagged. | [R23-lint-a-card-completed-without-review.yaml](requirements/R23-lint-a-card-completed-without-review.yaml) | retired in v1.0.0 |
+| R24 | Listing by phase narrows requirements and features to one release label. | [R24-list-a-release-s-scope-by-phase.yaml](requirements/R24-list-a-release-s-scope-by-phase.yaml) | retired in v1.0.0 |
 | R25 | Every document card carries a kind badge in the shared pill, a colour per kind. | [R25-document-kind-badge-on-every-document-card.yaml](requirements/R25-document-kind-badge-on-every-document-card.yaml) | live |
 
 Each row resolves to a real item file; `david check` is the proof that none of them is a dangling reference.

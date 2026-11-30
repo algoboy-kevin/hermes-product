@@ -105,15 +105,12 @@ replaces it:
 ### Evidence retired with the store (HP-49)
 
 Five criteria of live desktop requirements had their only proof in store-era test files that HP-49
-deleted. Those proofs are waived on the HP-49 owner ruling (commit `8fe63ef`), not re-proved; the
-requirements stay `done` as the record of what v0.1 delivered. The lost proof and its disposition
-are named here so a reviewer can find them:
-
-- R19.1 - waived on the HP-49 ruling: tests/test_doc_kinds.py was deleted with the store CLI; the kinds remain in the page DOC_KINDS enum (tests/ui/core.test.mjs).
-- R21.1 - waived on the HP-49 ruling: tests/test_origin.py was deleted; provenance now lives in item bodies, not as a field or a list filter.
-- R22.1 - waived on the HP-49 ruling: tests/test_lint_cards.py was deleted; card lint is no longer a plugin verb, and david sync --cards only prints proposals.
-- R23.1 - waived on the HP-49 ruling: tests/test_lint_cards.py was deleted; review gates belong to david check.
-- R24.1 - waived on the HP-49 ruling: tests/test_phase_filter.py was deleted; the phase filter survives as david list --phase (tests/test_david_client.py).
+deleted. Five of those criteria (R19.1, R21.1, R22.1, R23.1, R24.1) proved capabilities HP-49 also
+deleted, so nothing is waived on their behalf: the requirements themselves are `dropped` with a
+`state_reason` naming the ruling, and their criteria are `not_run` with no evidence. A criterion is
+only waived for work that still exists and was accepted by a person — waiving one for a capability the
+product no longer has would be a false record. The tests that proved them are gone with the code; the
+git history keeps both.
 
 ## 3. The contract with david
 

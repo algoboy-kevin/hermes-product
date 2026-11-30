@@ -4,7 +4,8 @@ statement: When the owner lists requirements or features with a phase option, th
 rationale: 'Owner 2026-11-25: multiple updates go into one release; the phase field is the target label, and nothing could list a release''s scope.'
 priority: should
 phase: v0.1
-state: done
+state: dropped
+state_reason: "retired in v1.0.0: HP-49 deleted the store-era module that carried it; the capability now lives in david (document kinds are free-form, `david check` reports findings, `david list --phase` scopes a release)"
 features:
 - F14
 needs: []
@@ -12,8 +13,8 @@ blocked: false
 criteria:
 - id: R24.1
   text: Given requirements with phases v0.1 and v0.2, when `list R --phase v0.1` runs, then only the v0.1 ones are listed; given an unknown phase, then nothing is listed and the exit code is 0.
-  state: waived
-  evidence: '"- R24.1 - waived on the HP-49 ruling: tests/test_phase_filter.py was deleted; the phase filter survives as david list --phase (tests/test_david_client.py)." -- docs/supporting/DOC10-architecture.md:116'
+  state: not_run
+  evidence: ''
   evidence_level: staging
 body: |
   ## Notes
