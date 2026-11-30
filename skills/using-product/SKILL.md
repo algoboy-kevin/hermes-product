@@ -12,6 +12,10 @@ the plugin or `~/.hermes/product/product.db` (frozen history).
 Kinds: R# requirements, F# features, S# specs, REV# reviews, DOC# documents, and the PRD at
 `docs/PRD.md` (not citable by id). `david` takes no `--project`: run it from the repo root.
 
+R1–R16 and F1–F10 are retired in v1.0.0: those store-era capabilities were deleted by HP-49 and
+are owned by `david` (DOC10 §2). Their items remain as the record of v0.1, not as live behaviour.
+This plugin registers no agent tools and no CLI verbs; use the `david` verbs below instead.
+
 ## Start here
 
 ```bash
@@ -57,4 +61,5 @@ file and prints proposed moves without writing; apply an accepted one with `davi
 - Status lives in item files, never in prose or in a card.
 - `verified` or `done` only from criteria that are passed, or waived with a cited decision.
 - Evidence must resolve to a repo line; `david check --rev GITREV` tests it at a revision.
-- The `agents_block_missing` warning stays until the owner runs `david init`.
+- The managed `agents_block_missing` warning is gone: the AGENTS.md block is present (HP-53).
+  `david init` owns that block; this plugin does not write it.

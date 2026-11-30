@@ -53,12 +53,13 @@ as `waived` in `docs/reviews/REV1-owner-acceptance-desktop-page.md`.
 
 ## The rule: nothing new reads the store {#rule}
 
-The v1.0.0 runtime does not read `product.db`. The rule is that nothing may. The proof command is:
+The v1.0.0 runtime does not read `product.db`. The rule is that nothing may. The proof commands are:
 
 ```sh
 grep -rn "product.db" --include=*.py . | grep -v tests/ | grep -v archive/
+grep -rn "sqlite3" --include=*.py . | grep -v tests/ | grep -v archive/
 ```
 
-This is not yet a clean result. The legacy v0.1 modules still name the store (`store.py`, `cli.py`,
-`dashboard/plugin_api.py`), and the dashboard API opens it read-only. Those modules are removed under
-HP-49. Until then they are legacy: nothing is added to them, and no new code may read the store.
+Both are empty at `8fe63ef`: HP-49 deleted `store.py`, `cli.py`, `external.py`, `kanban_reader.py`
+and every other store-era module. `dashboard/plugin_api.py` now reads `david ... --json` through
+`david_client.py`. The store design is kept here, with its reason, but no runtime path opens it.

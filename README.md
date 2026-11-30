@@ -6,9 +6,10 @@ the repository, read and checked by one Go CLI. The terminal surface is `david` 
 ships no CLI verbs of its own. This plugin is a viewer: it owns no product truth and writes nothing
 back.
 
-**This plugin is a UI for a person. It is not an agent tool surface.** Its manifest still
-registers five tools (`provides_tools` in `plugin.yaml`); HP-49 is removing that, and nothing
-here should be built on them.
+**This plugin is a UI for a person. It is not an agent tool surface.** It ships no CLI verbs and
+registers no tools (`plugin.yaml` declares `provides_tools: []`); HP-49 removed the five old tools.
+An agent reads the same facts with `david status`, `david list`, `david show`, `david trace`,
+`david next` and `david check`.
 
 ## Why it works this way
 
@@ -47,8 +48,8 @@ app to materialise the page.
 - **Feature graph**: a Cards | Graph toggle on Features only, drawn from the dependency graph.
 - **PRD landing**: a project opens on its PRD, rendered as Markdown.
 
-The page currently reads the old store. Re-pointing it at `david`'s JSON has its own card and
-has not landed. Until it does, what the page shows is store data, not the files in `docs/`.
+The page reads `david`'s `--json` answers through `david_client.py` and the read-only GET routes.
+It holds nothing between reads and shows the command that changes a thing; it never runs a write.
 
 ## Where truth lives
 
@@ -58,6 +59,9 @@ has not landed. Until it does, what the page shows is store data, not the files 
 - `david` reads both. Start with `david status`, `david next` and `david check`.
 - `~/.hermes/product/product.db` is frozen history. Nothing should write to it or read product
   truth from it.
+- R1–R16 are retired in v1.0.0: the store-era capabilities they state were deleted and are owned
+  by `david` ([DOC10 §2](docs/supporting/DOC10-architecture.md)). F1–F10 are cut for the same
+  ruling. The retired rows in the PRD record what v0.1 did, not what this plugin does now.
 
 ## Known limits
 
@@ -65,8 +69,8 @@ has not landed. Until it does, what the page shows is store data, not the files 
   `unresolved_ref` (the id in its front matter is not addressable).
 - Fourteen criteria on R17, R18, R20 and R25 are `waived` on the owner's 2026-11-25
   acceptance (`docs/reviews/REV1-owner-acceptance-desktop-page.md`), not machine-checked.
-- The managed AGENTS.md block is not written. `david check` reports `agents_block_missing`
-  until the owner runs `david init`. This plugin does not write it.
+- The managed AGENTS.md block is present (HP-53); `david check` reports no `agents_block_missing`
+  warning. `david init` owns that block; this plugin does not write it.
 
 ## License
 

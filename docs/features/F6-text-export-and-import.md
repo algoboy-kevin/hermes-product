@@ -2,7 +2,8 @@
 id: F6
 title: Text export and import
 layer: foundation
-state: shipped
+state: cut
+state_reason: "retired in v1.0.0: the store-era capability was deleted and is owned by david (DOC10 §2)"
 needs:
 - F2
 optional_needs: []

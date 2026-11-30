@@ -38,35 +38,35 @@ A control that would perform any of these is out of scope by construction: the p
 
 ## 4. Requirements {#requirements}
 
-The 25 requirements below are the delivered corpus ported into individual item files. The middle column is a reading aid, not the requirement — the file is.
+The 25 requirements below are the delivered corpus ported into individual item files. The middle column is a reading aid, not the requirement — the file is. A retired row records what v0.1 did, not what this product does now.
 
-| R# | In one line | Item file |
-|---|---|---|
-| R1 | A project is the scope for identifiers, links and queries. | [R1-one-store-many-projects.yaml](requirements/R1-one-store-many-projects.yaml) |
-| R2 | Entries are created and revised through commands that check the payload first. | [R2-create-and-edit-entities.yaml](requirements/R2-create-and-edit-entities.yaml) |
-| R3 | Links connect entries freely but never point at unknown or retired ids. | [R3-link-entities.yaml](requirements/R3-link-entities.yaml) |
-| R4 | A state move is refused until its exit condition holds, with the gap named. | [R4-enforced-status-rules.yaml](requirements/R4-enforced-status-rules.yaml) |
-| R5 | One line per item is the default; detail comes only on request. | [R5-compact-output.yaml](requirements/R5-compact-output.yaml) |
-| R6 | One item names everything connected to it across layers and cards. | [R6-trace.yaml](requirements/R6-trace.yaml) |
-| R7 | The next work is ranked by priority and dependency, with blocked items left out. | [R7-next-work.yaml](requirements/R7-next-work.yaml) |
-| R8 | Gaps in traceability are reported with a severity, and errors fail the command. | [R8-lint.yaml](requirements/R8-lint.yaml) |
-| R9 | Feature dependencies stay acyclic, allow optional edges and reveal the critical path. | [R9-feature-graph.yaml](requirements/R9-feature-graph.yaml) |
-| R10 | Reference documents attach to any entry, summarized by default and read in slices. | [R10-supporting-documents.yaml](requirements/R10-supporting-documents.yaml) |
-| R11 | Bracketed ids in the PRD and supporting docs are indexed and broken ones flagged. | [R11-prd-references.yaml](requirements/R11-prd-references.yaml) |
-| R12 | Cards attach to entries and nudge execution status one-way, never to verified. | [R12-external-links.yaml](requirements/R12-external-links.yaml) |
-| R13 | A project round-trips through plain text without loss. | [R13-text-export-and-import.yaml](requirements/R13-text-export-and-import.yaml) |
-| R14 | Tool guidance appears inside a project and nowhere else. | [R14-agent-guidance.yaml](requirements/R14-agent-guidance.yaml) |
-| R15 | Entries may name code paths, and unaccounted code and documents are reported. | [R15-code-references.yaml](requirements/R15-code-references.yaml) |
-| R16 | The plugin's own docs follow the model's markdown shape for a mechanical import. | [R16-documents-first.yaml](requirements/R16-documents-first.yaml) |
-| R17 | One page reaches every view, with project switching and a rendered PRD landing. | [R17-desktop-navigation.yaml](requirements/R17-desktop-navigation.yaml) |
-| R18 | Entry kinds appear as state-filterable cards; features offer a graph toggle. | [R18-card-views-by-state.yaml](requirements/R18-card-views-by-state.yaml) |
-| R19 | Two more document kinds join the enum and show up in the unknown-kind refusal. | [R19-document-kinds-for-release-notes-and-run-logs.yaml](requirements/R19-document-kinds-for-release-notes-and-run-logs.yaml) |
-| R20 | The Docs deck gets a kind filter after the state tabs, defaulting to All. | [R20-docs-deck-kind-filter.yaml](requirements/R20-docs-deck-kind-filter.yaml) |
-| R21 | Items record whether they came from the owner, a derivation or an import. | [R21-provenance-of-requirements-features-and-specs.yaml](requirements/R21-provenance-of-requirements-features-and-specs.yaml) |
-| R22 | A ready or running card that cites no entry is flagged. | [R22-lint-a-ready-card-that-cites-nothing.yaml](requirements/R22-lint-a-ready-card-that-cites-nothing.yaml) |
-| R23 | A card finished without first passing through review is flagged. | [R23-lint-a-card-completed-without-review.yaml](requirements/R23-lint-a-card-completed-without-review.yaml) |
-| R24 | Listing by phase narrows requirements and features to one release label. | [R24-list-a-release-s-scope-by-phase.yaml](requirements/R24-list-a-release-s-scope-by-phase.yaml) |
-| R25 | Every document card carries a kind badge in the shared pill, a colour per kind. | [R25-document-kind-badge-on-every-document-card.yaml](requirements/R25-document-kind-badge-on-every-document-card.yaml) |
+| R# | In one line | Item file | State |
+|---|---|---|---|
+| R1 | A project is the scope for identifiers, links and queries. | [R1-one-store-many-projects.yaml](requirements/R1-one-store-many-projects.yaml) | retired in v1.0.0 |
+| R2 | Entries are created and revised through commands that check the payload first. | [R2-create-and-edit-entities.yaml](requirements/R2-create-and-edit-entities.yaml) | retired in v1.0.0 |
+| R3 | Links connect entries freely but never point at unknown or retired ids. | [R3-link-entities.yaml](requirements/R3-link-entities.yaml) | retired in v1.0.0 |
+| R4 | A state move is refused until its exit condition holds, with the gap named. | [R4-enforced-status-rules.yaml](requirements/R4-enforced-status-rules.yaml) | retired in v1.0.0 |
+| R5 | One line per item is the default; detail comes only on request. | [R5-compact-output.yaml](requirements/R5-compact-output.yaml) | retired in v1.0.0 |
+| R6 | One item names everything connected to it across layers and cards. | [R6-trace.yaml](requirements/R6-trace.yaml) | retired in v1.0.0 |
+| R7 | The next work is ranked by priority and dependency, with blocked items left out. | [R7-next-work.yaml](requirements/R7-next-work.yaml) | retired in v1.0.0 |
+| R8 | Gaps in traceability are reported with a severity, and errors fail the command. | [R8-lint.yaml](requirements/R8-lint.yaml) | retired in v1.0.0 |
+| R9 | Feature dependencies stay acyclic, allow optional edges and reveal the critical path. | [R9-feature-graph.yaml](requirements/R9-feature-graph.yaml) | retired in v1.0.0 |
+| R10 | Reference documents attach to any entry, summarized by default and read in slices. | [R10-supporting-documents.yaml](requirements/R10-supporting-documents.yaml) | retired in v1.0.0 |
+| R11 | Bracketed ids in the PRD and supporting docs are indexed and broken ones flagged. | [R11-prd-references.yaml](requirements/R11-prd-references.yaml) | retired in v1.0.0 |
+| R12 | Cards attach to entries and nudge execution status one-way, never to verified. | [R12-external-links.yaml](requirements/R12-external-links.yaml) | retired in v1.0.0 |
+| R13 | A project round-trips through plain text without loss. | [R13-text-export-and-import.yaml](requirements/R13-text-export-and-import.yaml) | retired in v1.0.0 |
+| R14 | Tool guidance appears inside a project and nowhere else. | [R14-agent-guidance.yaml](requirements/R14-agent-guidance.yaml) | retired in v1.0.0 |
+| R15 | Entries may name code paths, and unaccounted code and documents are reported. | [R15-code-references.yaml](requirements/R15-code-references.yaml) | retired in v1.0.0 |
+| R16 | The plugin's own docs follow the model's markdown shape for a mechanical import. | [R16-documents-first.yaml](requirements/R16-documents-first.yaml) | retired in v1.0.0 |
+| R17 | One page reaches every view, with project switching and a rendered PRD landing. | [R17-desktop-navigation.yaml](requirements/R17-desktop-navigation.yaml) | live |
+| R18 | Entry kinds appear as state-filterable cards; features offer a graph toggle. | [R18-card-views-by-state.yaml](requirements/R18-card-views-by-state.yaml) | live |
+| R19 | Two more document kinds join the enum and show up in the unknown-kind refusal. | [R19-document-kinds-for-release-notes-and-run-logs.yaml](requirements/R19-document-kinds-for-release-notes-and-run-logs.yaml) | retired in v1.0.0 |
+| R20 | The Docs deck gets a kind filter after the state tabs, defaulting to All. | [R20-docs-deck-kind-filter.yaml](requirements/R20-docs-deck-kind-filter.yaml) | live |
+| R21 | Items record whether they came from the owner, a derivation or an import. | [R21-provenance-of-requirements-features-and-specs.yaml](requirements/R21-provenance-of-requirements-features-and-specs.yaml) | retired in v1.0.0 |
+| R22 | A ready or running card that cites no entry is flagged. | [R22-lint-a-ready-card-that-cites-nothing.yaml](requirements/R22-lint-a-ready-card-that-cites-nothing.yaml) | retired in v1.0.0 |
+| R23 | A card finished without first passing through review is flagged. | [R23-lint-a-card-completed-without-review.yaml](requirements/R23-lint-a-card-completed-without-review.yaml) | retired in v1.0.0 |
+| R24 | Listing by phase narrows requirements and features to one release label. | [R24-list-a-release-s-scope-by-phase.yaml](requirements/R24-list-a-release-s-scope-by-phase.yaml) | retired in v1.0.0 |
+| R25 | Every document card carries a kind badge in the shared pill, a colour per kind. | [R25-document-kind-badge-on-every-document-card.yaml](requirements/R25-document-kind-badge-on-every-document-card.yaml) | live |
 
 Each row resolves to a real item file; `david check` is the proof that none of them is a dangling reference.
 
@@ -94,5 +94,5 @@ Three moments, and the plugin's role at each:
 
 - david's PRD is a singleton. It carries an id in front matter for schema reasons but is not registered as an addressable item — asking `david show` for that id returns `unresolved_ref` — so no requirement, card or review can cite the PRD by id.
 - Fourteen criteria of the desktop requirements (R17, R18, R20 and R25) are `waived` rather than machine-passed on the owner's 2026-11-25 acceptance, recorded in `docs/reviews/REV1-owner-acceptance-desktop-page.md`. Those requirements stay done; a later release wanting machine proof adds the assertions and flips them.
-- The managed AGENTS.md block has not been written yet. `david check` reports `agents_block_missing` until the owner runs `david init`; the plugin does not write it.
-- The desktop page still reads the old store. Its re-pointing to david's JSON has its own card and has not landed, so until then section 2 describes the target rather than the shipped behaviour.
+- The managed AGENTS.md block is present (HP-53); `david check` no longer reports `agents_block_missing`. `david init` owns that block; the plugin does not write it.
+- The desktop page reads david's `--json` through `david_client.py` and the read-only GET routes (HP-48). HP-49 deleted the store modules and the agent tool surface, so section 2 describes the shipped behaviour.
