@@ -4,8 +4,7 @@ statement: The system shall reject status changes whose exit condition is not me
 rationale: Delivered requirement of the hermes-product PRD (DOC3), built by the HP cards and covered by tests on main; origin derived/import, not individually owner-ruled (HP-33 adds the origin field).
 priority: must
 phase: mvp
-state: in_progress
-state_reason: evidence does not resolve in this repo
+state: done
 features:
 - F2
 needs: []
@@ -18,7 +17,9 @@ criteria:
   evidence_level: unit
 - id: R4.2
   text: Given a requirement with a `not_run` criterion, when moved to `done`, then it is refused.
-  state: not_run
-  evidence: ''
+  state: passed
+  evidence: '"def test_done_needs_every_criterion_passed_or_waived(home: Path, con, capsys) -> None:" -- tests/test_status_rules.py:105'
   evidence_level: unit
-body: ''
+body: |
+  ## Evidence record
+  - R4.2: tests/test_status_rules.py::test_done_needs_every_criterion_passed_or_waived; suite 793 passed at 0d3649c

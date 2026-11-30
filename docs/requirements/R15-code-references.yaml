@@ -4,8 +4,7 @@ statement: Features and specs may list code paths; the system shall report code 
 rationale: Delivered requirement of the hermes-product PRD (DOC3), built by the HP cards and covered by tests on main; origin derived/import, not individually owner-ruled (HP-33 adds the origin field).
 priority: could
 phase: growth
-state: in_progress
-state_reason: evidence does not resolve in this repo
+state: done
 features:
 - F9
 needs: []
@@ -13,7 +12,9 @@ blocked: false
 criteria:
 - id: R15.1
   text: Given a package no entry lists, when `lint --coverage` runs, then the package is reported as uncovered.
-  state: not_run
-  evidence: ''
+  state: passed
+  evidence: '"def test_a24_a_package_no_entry_lists_is_reported_uncovered(home, tmp_path, capsys) -> None:" -- tests/test_lint_coverage.py:82'
   evidence_level: unit
-body: ''
+body: |
+  ## Evidence record
+  - R15.1: tests/test_lint_coverage.py::test_a24_a_package_no_entry_lists_is_reported_uncovered; suite 793 passed at 0d3649c
