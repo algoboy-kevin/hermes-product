@@ -5,11 +5,16 @@ kind: prd
 summary: "The product requirements document for hermes-product: problem, goals, users, scope, decisions and risks."
 state: superseded
 links: []
-superseded_by: DOC9
+superseded_by: DOC8
 body: ""
 ---
 
 # PRD: hermes-product
+
+Superseded by the v1.0.0 PRD: the draft that produced the pivot is `DOC8`, and the resulting text
+is the workspace PRD at `docs/PRD.md`. (`docs/PRD.md` is david's singleton product-requirements
+document, not a `DOC#` item, so it cannot be the target of `superseded_by`; `DOC8` is the
+addressable record of what replaced this text.) This file is the v0.1 text, kept as history.
 
 Version 0.1 (draft), 2026-11-23. Status: draft.
 
