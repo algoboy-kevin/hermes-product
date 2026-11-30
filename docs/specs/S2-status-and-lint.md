@@ -1,3 +1,15 @@
+---
+id: S2
+title: "Status rules and lint"
+summary: "**Requirement:** `draft` -> `approved` -> `in_progress` -> `done`, and `dropped` from any state."
+state: implemented
+requirements: ["R2", "R3", "R4", "R7", "R8", "R9", "R22", "R23"]
+needs: []
+paths: []
+blocked: false
+body: ""
+---
+
 # S2 Status rules and lint
 
 `draft | requirements R2,R3,R4,R7,R8,R9 | features F2,F3,F4`
