@@ -1,60 +1,71 @@
 # hermes-product
 
-Product documents for LLM agents: one place for the PRD, requirements, features, specs,
-acceptance criteria and supporting documents, linked so an agent can always answer
-**what must be built, why, how, and whether it is done**. Code repositories then hold only
-code, a README and config.
+A Hermes desktop page (with a `hermes product` CLI alongside it) that renders a project's
+product model. The model itself is owned by [`david`](#where-truth-lives): a set of Markdown
+and YAML files in the repository, read and checked by one Go CLI. This plugin is a viewer. It
+owns no product truth and writes nothing back.
 
-> **Status: documents first.** This repository currently *is* the product, written as plain
-> markdown in the same model the tool will use. When the `hermes product` plugin exists, these
-> files are imported into it and the plugin becomes the source of truth. Nothing here is
-> implemented yet.
+**This plugin is a UI for a person. It is not an agent tool surface.** Its manifest still
+registers five tools (`provides_tools` in `plugin.yaml`); HP-49 is removing that, and nothing
+here should be built on them.
 
-## The model
+## Why it works this way
 
-| ID | Entity | Answers |
-|---|---|---|
-| (PRD) | Product requirements document | What is this product and why? One per project, markdown. |
-| R# | Requirement | What must it do? |
-| A# | Acceptance criterion | How do we prove a requirement is done? |
-| F# | Feature | Which capability delivers it, and in what build order? |
-| S# | Spec | How exactly is it built or must it behave? |
-| DOC# | Supporting document | Reference material too big for the PRD or a kanban card. |
+The store-first model (entries in `~/.hermes/product/product.db`, bodies held beside them) was
+measured and dropped. Given only a repository, an agent located the product documents in 2 of 4
+fresh runs. Bringing one ordinary repository into the store took about 300 CLI process starts
+and twelve minutes, almost all of it start-up. Store-hosted bodies also produced links that
+only resolved on one checkout. `david` answers those findings: the model is files in the repo,
+state is written in place, and `david` validates and reads them. The store is frozen history.
 
-```
-PRD -> R# requirements <-> F# features <-> S# specs
-            |                  |              |
-           A# criteria     dependency graph   kanban cards (external links)
-```
+## Install and run
 
-## Layout
+Run these from a checkout of this repository.
 
-```
-README.md
-docs/
-  PRD.md              the main document
-  requirements.md     R#, each with its A# criteria ids
-  acceptance.md       A# index and status
-  features.md         F# and the dependency graph
-  specs/              S1..S6, one file each
-  supporting/         DOC#, long reference material
-  index.md            registry: every ID, one line each (stands in for `hermes product list`)
+```bash
+make test          # pytest suite (uv fallback if deps are missing)
+make test-ui       # desktop page tests under node:test, no npm, no build step
+make doctor        # hermes plugins doctor: manifest and register(ctx)
+make validate      # hermes plugins validate: catalog admission checks
+make sync          # copy the code (not docs/) to ~/.hermes/plugins/product
+make enable        # hermes plugins enable product, for the active profile
+make disable       # hermes plugins disable product
 ```
 
-## Reading order
+Use `make sync`, not `make link`. `make link` symlinks the plugin directory, and the desktop
+scanner skips symlinked plugin dirs, so the sidebar page will not appear. `make link` and
+`make unlink` are for the CLI and tools only. After `make sync`, restart or rescan the desktop
+app to materialise the page.
 
-1. [`docs/PRD.md`](docs/PRD.md): what and why
-2. [`docs/requirements.md`](docs/requirements.md) then [`docs/features.md`](docs/features.md)
-3. [`docs/specs/S1-data-model.md`](docs/specs/S1-data-model.md): the data model everything rests on
-4. [`docs/index.md`](docs/index.md): find anything by ID
+## What the page shows
 
-## Conventions while this is markdown
+- **Deck by kind**: requirements, acceptance, features, specs and documents, each as a deck of
+  cards.
+- **State tabs**: All, then one tab per workflow state with its count.
+- **Docs kind filter**: after the state tabs, defaulting to All.
+- **Feature graph**: a Cards | Graph toggle on Features only, drawn from the dependency graph.
+- **PRD landing**: a project opens on its PRD, rendered as Markdown.
 
-- Reference by ID in text: `[R3]`, `[F7]`, `[S2]`, `[A12]`, `[DOC1]`. Every reference must resolve to
-  an entry in [`docs/index.md`](docs/index.md); IDs are never reused or renumbered.
-- Status lives only in the entry's header line, never in prose or in a progress log.
-- Long text goes in a DOC# under `docs/supporting/`, with a one-line summary in the registry.
-- Full rules: [`docs/specs/S6-markdown-conventions.md`](docs/specs/S6-markdown-conventions.md).
+The page currently reads the old store. Re-pointing it at `david`'s JSON has its own card and
+has not landed. Until it does, what the page shows is store data, not the files in `docs/`.
+
+## Where truth lives
+
+- The product model is in `docs/`: one item per file (`docs/requirements/`, `docs/features/`,
+  `docs/specs/`, `docs/reviews/`, `docs/supporting/`, and the PRD at `docs/PRD.md`).
+- `.david/` holds the workspace config and the schemas that item files are checked against.
+- `david` reads both. Start with `david status`, `david next` and `david check`.
+- `~/.hermes/product/product.db` is frozen history. Nothing should write to it or read product
+  truth from it.
+
+## Known limits
+
+- The PRD is a `david` singleton. It cannot be cited by id; `david show DOC9` returns
+  `unresolved_ref` (the id in its front matter is not addressable).
+- Fourteen criteria on R17, R18, R20 and R25 are `waived` on the owner's 2026-11-25
+  acceptance (`docs/reviews/REV1-owner-acceptance-desktop-page.md`), not machine-checked.
+- The managed AGENTS.md block is not written. `david check` reports `agents_block_missing`
+  until the owner runs `david init`. This plugin does not write it.
 
 ## License
 
