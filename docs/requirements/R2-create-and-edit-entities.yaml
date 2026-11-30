@@ -1,0 +1,23 @@
+id: R2
+title: Create and edit entities
+statement: A user or agent can add and change R#, A#, F#, S# and DOC# entries through validated commands.
+rationale: Delivered requirement of the hermes-product PRD (DOC3), built by the HP cards and covered by tests on main; origin derived/import, not individually owner-ruled (HP-33 adds the origin field).
+priority: must
+phase: mvp
+state: done
+features:
+- F2
+needs: []
+blocked: false
+criteria:
+- id: R2.1
+  text: Given a valid payload, when `add R` runs, then it prints the new ID and the entry appears in `list`.
+  state: passed
+  evidence: '"def test_add_requirement_prints_the_new_id_and_lists_it(home: Path, capsys) -> None:" -- tests/test_entities.py:38'
+  evidence_level: unit
+- id: R2.2
+  text: Given a missing required field, when `add` runs, then it fails naming the field and creates nothing.
+  state: passed
+  evidence: '"def test_missing_required_field_names_it_and_creates_nothing(" -- tests/test_entities.py:134'
+  evidence_level: unit
+body: ''

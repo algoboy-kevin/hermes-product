@@ -1,0 +1,19 @@
+id: R11
+title: PRD references
+statement: The system shall index bracketed ID references in the PRD and supporting documents and report broken ones.
+rationale: Delivered requirement of the hermes-product PRD (DOC3), built by the HP cards and covered by tests on main; origin derived/import, not individually owner-ruled (HP-33 adds the origin field).
+priority: should
+phase: mvp
+state: in_progress
+state_reason: evidence does not resolve in this repo
+features:
+- F4
+needs: []
+blocked: false
+criteria:
+- id: R11.1
+  text: Given the PRD mentions a reference to R99 which does not exist, when `scan-prd` runs, then it reports a broken reference.
+  state: not_run
+  evidence: ''
+  evidence_level: unit
+body: ''

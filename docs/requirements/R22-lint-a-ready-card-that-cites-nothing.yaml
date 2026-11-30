@@ -1,0 +1,21 @@
+id: R22
+title: Lint a ready card that cites nothing
+statement: When a kanban card on a project's board is ready or running and cites no R#, F# or S#, the system shall report it in lint.
+rationale: 'Owner 2026-11-25: HP-29 and HP-30 reached ready with no requirement, feature or spec; nothing flagged it.'
+priority: should
+phase: v0.1
+state: done
+features:
+- F13
+needs: []
+blocked: false
+criteria:
+- id: R22.1
+  text: Given a ready card whose body has no R#/F#/S# reference, when lint runs, then it reports the card; given a card that cites one, it does not.
+  state: passed
+  evidence: '"def test_ready_card_without_a_ref_is_flagged() -> None:" -- tests/test_lint_cards.py:127'
+  evidence_level: unit
+body: |
+  ## Notes
+
+  origin: owner (2026-11-25); kanban HP-33 t_7ac9ae2f item 2

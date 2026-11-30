@@ -1,0 +1,37 @@
+id: R20
+title: Docs deck kind filter
+statement: When the Docs deck is shown, the system shall offer a kind filter directly after the state tabs, with All selected by default, in which the owner can check or uncheck any document kind.
+rationale: 'Owner 2026-11-25: a filter like the kanban card filter, All as default, check or uncheck which type of document, placed after the state tab.'
+priority: should
+phase: v0.1
+state: in_progress
+state_reason: evidence does not resolve in this repo
+features:
+- F11
+needs: []
+blocked: false
+criteria:
+- id: R20.1
+  text: Given the Docs deck opens, when it renders, then All is checked and every document is shown.
+  state: not_run
+  evidence: ''
+  evidence_level: staging
+- id: R20.2
+  text: Given the filter, when one or more kinds are checked, then only documents of those kinds show and All is unchecked; unchecking the last kind returns to All.
+  state: not_run
+  evidence: ''
+  evidence_level: staging
+- id: R20.3
+  text: Given the Docs toolbar, when it renders, then the kind filter sits directly after the last state tab.
+  state: not_run
+  evidence: ''
+  evidence_level: staging
+- id: R20.4
+  text: Given a state tab and a kind selection, when both are set, then the cards shown satisfy both.
+  state: not_run
+  evidence: ''
+  evidence_level: staging
+body: |
+  ## Notes
+
+  origin: owner (2026-11-25); kanban HP-29 t_664140a5; built in commit 6f916a6; recorded after the build (workflow gap, HP-30)

@@ -1,0 +1,24 @@
+id: R10
+title: Supporting documents
+statement: A user can attach reference documents (DOC#) to any entry; the tool shows a summary by default and reads the body in bounded slices on request.
+rationale: Delivered requirement of the hermes-product PRD (DOC3), built by the HP cards and covered by tests on main; origin derived/import, not individually owner-ruled (HP-33 adds the origin field).
+priority: must
+phase: mvp
+state: in_progress
+state_reason: evidence does not resolve in this repo
+features:
+- F5
+needs: []
+blocked: false
+criteria:
+- id: R10.1
+  text: Given a DOC linked to F2, when `show F2` runs, then the DOC appears as one line with its summary and no body.
+  state: not_run
+  evidence: ''
+  evidence_level: unit
+- id: R10.2
+  text: Given a 50 KB DOC, when `doc read DOC1 --section Retries --max-chars 4000` runs, then at most 4000 characters of that section are returned.
+  state: not_run
+  evidence: ''
+  evidence_level: unit
+body: ''
