@@ -1,0 +1,39 @@
+id: R17
+title: Desktop navigation
+statement: A user can create projects, switch between them as with kanban boards, land on the rendered PRD, and switch between the PRD, requirements, acceptance, features, specs and documents views, so that all product knowledge is reachable from one page.
+rationale: Delivered requirement of the hermes-product PRD (DOC3), built by the HP cards and covered by tests on main; origin derived/import, not individually owner-ruled (HP-33 adds the origin field).
+priority: should
+phase: v1.1
+state: in_progress
+state_reason: evidence does not resolve in this repo
+features:
+- F11
+needs: []
+blocked: false
+criteria:
+- id: R17.1
+  text: Given the page is open, when a user submits the New project dialog with a slug, a name and an optional root, then the project is created and selected; a duplicate or invalid slug shows an error and creates nothing.
+  state: not_run
+  evidence: ''
+  evidence_level: staging
+- id: R17.2
+  text: Given several projects, when the user picks one in the switcher (header band, as the kanban board switcher), then every view shows that project's data, and the choice is remembered the next time the page opens.
+  state: not_run
+  evidence: ''
+  evidence_level: staging
+- id: R17.3
+  text: Given a project with a PRD, when the page opens or the project is switched, then it lands on the PRD view showing the PRD as rendered markdown (headings, tables, lists, code, links) with no status tabs; with no PRD it shows an empty state naming the command that adds one.
+  state: not_run
+  evidence: ''
+  evidence_level: staging
+- id: R17.4
+  text: Given any view, when the user presses PRD, Requirements, Acceptance, Features, Specs or Docs, then that view replaces the content without reloading the project, and the active button is highlighted.
+  state: not_run
+  evidence: ''
+  evidence_level: staging
+- id: R17.5
+  text: Given any view, when inspected, then the only write control is New project; every entry's detail shows the command that changes it instead of an edit form.
+  state: not_run
+  evidence: ''
+  evidence_level: staging
+body: ''
