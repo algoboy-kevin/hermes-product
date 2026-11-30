@@ -36,12 +36,16 @@ read: it calls david with `--json`, renders the answer, and forgets it.
                                   david next [--phase V]     (one action, why, read[], steps)
                                              │
                                    one --json envelope per call (section 3)
-                            ┌────────────────┴─────────────────┐
-                            ▼                                  ▼
-                   agent_tools.py run_cli                dashboard/plugin_api.py GET routes
-                   → product_show / product_trace        → desktop/plugin.js deck: views, state
-                     product_next / product_list           tabs, kind badges, Cards | Graph
-                     product_lint (david check)            toggle, detail panel
+                                             │
+                                             ▼
+                                  david_client.py  (subprocess seam, HP-48)
+                                             │
+                                             ▼
+                            dashboard/plugin_api.py GET routes
+                                             │
+                                             ▼
+                   desktop/plugin.js deck: views, state tabs, kind badges,
+                   Cards | Graph toggle, detail panel
                             │
                             └── the page shows the command; it does not execute it:
                                   david new       scaffolds an item file
@@ -74,7 +78,7 @@ files in this repository today, repointed from the store to david's JSON.
 |---|---|---|
 | `desktop/plugin.js` | Page shell **and deck layout**: workspace header, focus views, state tabs with counts, card kind badges, Cards \| Graph toggle, detail panel. | Fetches the same deck shape from read-only routes; still shows commands instead of edit forms. Layout behaviour stays as recorded in [DOC2](DOC2-ui-layout.md). |
 | `dashboard/plugin_api.py` | Read-only GET routes that hand the page its cards, detail, bounded body and graph. | Replaces its `mode=ro` store reads with calls to the david client; `POST /projects` and the pin write route go away — the page initialises nothing ([PRD](../PRD.md) §5). |
-| `agent_tools.py` | The **david client**: its generic `run_cli(argv)` already builds argv, captures stdout/stderr and returns one result object. | Builds `david <verb> --json` argv instead of `hermes product ...` argv, applies the version gate of section 3, and returns `{"ok": true, "output": ...}` or `{"ok": false, "error": ..., "exit_code": ...}` as it does now. The five tools stay read-only. |
+| `david_client.py` (new, HP-48) | The **subprocess seam**: discovery of `.david/config.yaml`, one `run(verb, *args)` that builds `david <verb> --json` argv, captures stdout/stderr and returns the parsed envelope, and the version gate of section 3. | Written this wave; it is the only place the plugin touches david's process. |
 | `kanban_reader.py` | **Kanban↔item link rendering**: the pure `parse_product_line`, `map_card_status` and `propose_links` helpers that map a card's `product: F7, S12` line onto item refs and execution states. | Keeps the pure mapping and its one-way rule; its SQLite board reader and every write helper are deleted. Cards enter as the generic cards JSON read by `david sync --cards`; the page renders the proposals, it never applies them. |
 
 Nothing is ported from the deleted half. Each deletion names the david verb or file that
@@ -86,6 +90,7 @@ replaces it:
 | `migrate_fg.py` and the one-time store converters | The migrated item files themselves; the frozen v0.x export is an archive, read by nothing (section 4, section 5). |
 | `model.py` — the plugin's entity schema and validation | `.david/schema/*.schema.json` and `david validate`; `david --help` names the verbs. |
 | `cli.py` — the `hermes product` verb tree, including `lint`, `apply` and `sync --apply` | `david --help` verbs: `david check` (aliases `lint`, `verify`), `david set`, `david sync`, `david list`, `david show`. The plugin ships no CLI. |
+| `agent_tools.py` and `plugin.yaml`'s `provides_tools` (`product_show`, `product_trace`, `product_next`, `product_list`, `product_lint`) | Removed by owner ruling (2026-11-30): this plugin is a surface for a person, not an LLM tool surface. An agent reads the same facts with `david status/list/show/trace/next/check`; nothing is lost but a second, thinner copy of them. |
 | `apply_plan.py`, `dryrun.py` and the write-planning parts of `plan.py` | `david new` (scaffold), `david set` (the only gated state writer), and file edits. There is no batch writer and no throwaway store to rehearse against. |
 | `external.py` and `kanban_reader.py`'s board reader | `david sync --cards` prints proposals and writes nothing; `david show` / `david trace` render the links. |
 | `lint.py`, `scan.py`, `verify.py` | `david check` reports references, ids, cycles, gates and findings; `david check --rev` resolves evidence at a revision. |
