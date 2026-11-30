@@ -4,7 +4,8 @@ statement: The system shall export a project to plain text (rows as YAML, bodies
 rationale: Delivered requirement of the hermes-product PRD (DOC3), built by the HP cards and covered by tests on main; origin derived/import, not individually owner-ruled (HP-33 adds the origin field).
 priority: must
 phase: mvp
-state: done
+state: dropped
+state_reason: "retired in v1.0.0: the store-era capability was deleted and is owned by david (DOC10 §2)"
 features:
 - F6
 needs: []
@@ -12,13 +13,13 @@ blocked: false
 criteria:
 - id: R13.1
   text: Given a project, when exported, then rows are YAML, each body is a markdown file and the output is stable across two runs.
-  state: passed
-  evidence: '"def test_a21_two_exports_are_byte_identical(home: Path, tmp_path: Path, con, capsys) -> None:" -- tests/test_export.py:67'
+  state: not_run
+  evidence: ""
   evidence_level: unit
 - id: R13.2
   text: Given an export, when imported into an empty store, then a second export is byte-identical.
-  state: passed
-  evidence: '"def test_a22_import_into_empty_store_reexport_byte_identical(" -- tests/test_import.py:58'
+  state: not_run
+  evidence: ""
   evidence_level: unit
 body: |
   ## Evidence record

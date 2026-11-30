@@ -12,9 +12,9 @@ blocked: false
 criteria:
 - id: R19.1
   text: Given a project, when `add DOC --kind release_notes` and `--kind run_log` run, then both are stored with that kind, and an unknown kind is refused with a message that lists them.
-  state: passed
-  evidence: "\"assert store.get_entity(\"shop\", \"DOC2\")[\"row\"][\"kind\"] == \"run_log\"\" -- tests/test_doc_kinds.py:106"
-  evidence_level: unit
+  state: waived
+  evidence: '"- R19.1 - waived on the HP-49 ruling: tests/test_doc_kinds.py was deleted with the store CLI; the kinds remain in the page DOC_KINDS enum (tests/ui/core.test.mjs)." -- docs/supporting/DOC10-architecture.md:112'
+  evidence_level: staging
 body: |
   ## Notes
 

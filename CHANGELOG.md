@@ -9,27 +9,33 @@ owns no product truth and writes nothing back.
 Rationale: `docs/PRD.md` (store-first measurements and the boundary table).
 
 - **Corpus ported** to `david` item files: 25 requirements (R), 14 features (F), 7 specs (S),
-  8 documents (DOC), and one review (REV1). `david check` reports 0 errors.
-- **Page reads `david`'s model**, not the store. *Status: in progress* — re-pointing the desktop
-  page at `david`'s JSON has its own card and is not yet merged; until then the page still shows
-  store data.
+  8 documents (DOC), and one review (REV1). No item was deleted; retired items keep their reason.
+- **Page reads `david`'s model**, not the store: `david_client.py` is the subprocess seam and the
+  read-only GET routes render its `--json` answers (HP-48). The page holds nothing between reads
+  and shows commands instead of running writes.
 - **Store frozen.** `~/.hermes/product/product.db` is history: nothing writes to it, nothing
   migrates it, and no runtime path reads product truth from it.
 - **Shipped skill rewritten** (`skills/using-product`) to teach `david` status / next / check /
   list / show / trace, not the plugin's store.
 - **README rewritten** for the david-backed plugin; install and run commands are the Makefile
   targets (`make test`, `make test-ui`, `make doctor`, `make validate`, `make sync`, `make enable`).
+- **Store-era corpus retired (HP-55):** R1–R16 dropped and F1–F10 cut with reasons naming the
+  HP-49 ruling. S1–S6 are kept with a note that no successor spec exists. The PRD's requirement
+  table now carries a State column.
+- **Agent tool surface removed (HP-49):** the plugin ships no CLI verbs and registers no tools
+  (`plugin.yaml` declares `provides_tools: []`). This plugin is a UI for a person, not an agent
+  tool surface.
 
 ### Known limitations
 
 - The PRD is a `david` singleton and cannot be cited by id (`david show DOC9` returns
   `unresolved_ref`).
 - Fourteen criteria on R17, R18, R20 and R25 are `waived`, not machine-passed, on the owner's
-  2026-11-25 acceptance (`docs/reviews/REV1-owner-acceptance-desktop-page.md`).
-- The managed AGENTS.md block is not written yet; `david check` reports `agents_block_missing`
-  (a warning) until `david init` is run by the owner.
-- The plugin still registers five tools (`provides_tools` in `plugin.yaml`); removal is tracked
-  as HP-49. This plugin is a UI for a person, not an agent tool surface.
+  2026-11-25 acceptance (`docs/reviews/REV1-owner-acceptance-desktop-page.md`). Five more criteria
+  (R19.1, R21.1, R22.1, R23.1, R24.1) are waived on the HP-49 ruling: their only proof was in
+  deleted tests (DOC10 §2).
+- The managed AGENTS.md block is present (HP-53); `david check` reports no `agents_block_missing`
+  warning.
 
 ## v0.1.0 — 2026-11-25
 

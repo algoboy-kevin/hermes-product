@@ -12,9 +12,9 @@ blocked: false
 criteria:
 - id: R22.1
   text: Given a ready card whose body has no R#/F#/S# reference, when lint runs, then it reports the card; given a card that cites one, it does not.
-  state: passed
-  evidence: '"def test_ready_card_without_a_ref_is_flagged() -> None:" -- tests/test_lint_cards.py:127'
-  evidence_level: unit
+  state: waived
+  evidence: '"- R22.1 - waived on the HP-49 ruling: tests/test_lint_cards.py was deleted; card lint is no longer a plugin verb, and david sync --cards only prints proposals." -- docs/supporting/DOC10-architecture.md:114'
+  evidence_level: staging
 body: |
   ## Notes
 

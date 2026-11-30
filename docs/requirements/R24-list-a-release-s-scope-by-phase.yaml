@@ -12,9 +12,9 @@ blocked: false
 criteria:
 - id: R24.1
   text: Given requirements with phases v0.1 and v0.2, when `list R --phase v0.1` runs, then only the v0.1 ones are listed; given an unknown phase, then nothing is listed and the exit code is 0.
-  state: passed
-  evidence: '"def test_unknown_phase_lists_nothing_and_exits_zero(home: Path, capsys) -> None:" -- tests/test_phase_filter.py:104'
-  evidence_level: unit
+  state: waived
+  evidence: '"- R24.1 - waived on the HP-49 ruling: tests/test_phase_filter.py was deleted; the phase filter survives as david list --phase (tests/test_david_client.py)." -- docs/supporting/DOC10-architecture.md:116'
+  evidence_level: staging
 body: |
   ## Notes
 

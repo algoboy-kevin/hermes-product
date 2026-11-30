@@ -2,7 +2,7 @@
 id: DOC10
 title: "hermes-product architecture (v1.0.0)"
 kind: design
-summary: "v1.0.0 architecture: the item files in git are the product truth, david v1.0.0 reads and gates them, and this plugin renders david's --json answers in the desktop page and agent tools while holding no product state between reads."
+summary: "v1.0.0 architecture: the item files in git are the product truth, david v1.0.0 reads and gates them, and this plugin renders david's --json answers in the desktop page while holding no product state between reads."
 state: current
 links: []
 superseded_by: ""
@@ -79,7 +79,11 @@ files in this repository today, repointed from the store to david's JSON.
 | `desktop/plugin.js` | Page shell **and deck layout**: workspace header, focus views, state tabs with counts, card kind badges, Cards \| Graph toggle, detail panel. | Fetches the same deck shape from read-only routes; still shows commands instead of edit forms. Layout behaviour stays as recorded in [DOC2](DOC2-ui-layout.md). |
 | `dashboard/plugin_api.py` | Read-only GET routes that hand the page its cards, detail, bounded body and graph. | Replaces its `mode=ro` store reads with calls to the david client; `POST /projects` and the pin write route go away — the page initialises nothing ([PRD](../PRD.md) §5). |
 | `david_client.py` (new, HP-48) | The **subprocess seam**: discovery of `.david/config.yaml`, one `run(verb, *args)` that builds `david <verb> --json` argv, captures stdout/stderr and returns the parsed envelope, and the version gate of section 3. | Written this wave; it is the only place the plugin touches david's process. |
-| `kanban_reader.py` | **Kanban↔item link rendering**: the pure `parse_product_line`, `map_card_status` and `propose_links` helpers that map a card's `product: F7, S12` line onto item refs and execution states. | Keeps the pure mapping and its one-way rule; its SQLite board reader and every write helper are deleted. Cards enter as the generic cards JSON read by `david sync --cards`; the page renders the proposals, it never applies them. |
+
+`kanban_reader.py` is **not** on this list. HP-49 deleted the whole module — its SQLite board reader,
+its write helpers and the three pure mapping helpers. After `external.py` and `lint.py` went there
+was no importer of the mapping left; `david sync --cards` reads cards, and `david show` / `david trace`
+render the links. Nothing in the page depends on those helpers.
 
 Nothing is ported from the deleted half. Each deletion names the david verb or file that
 replaces it:
@@ -97,6 +101,19 @@ replaces it:
 | `docs_text.py` and `--body` / `--body-file` / `doc read` body storage | The Markdown after an item's front matter; `david show --body --section --max-chars` returns a bounded slice. |
 | `export.py`, `importmd.py`, `adopt.py`, `fold.py` | Git is the copy and the history. `fold.py` and `adopt.py` were one-time bridges into the store; the store is gone. |
 | `graph.py`, `code_coverage.py` | `david graph --json` (with `--critical`) and `david check` findings; the page renders the answer. |
+
+### Evidence retired with the store (HP-49)
+
+Five criteria of live desktop requirements had their only proof in store-era test files that HP-49
+deleted. Those proofs are waived on the HP-49 owner ruling (commit `8fe63ef`), not re-proved; the
+requirements stay `done` as the record of what v0.1 delivered. The lost proof and its disposition
+are named here so a reviewer can find them:
+
+- R19.1 - waived on the HP-49 ruling: tests/test_doc_kinds.py was deleted with the store CLI; the kinds remain in the page DOC_KINDS enum (tests/ui/core.test.mjs).
+- R21.1 - waived on the HP-49 ruling: tests/test_origin.py was deleted; provenance now lives in item bodies, not as a field or a list filter.
+- R22.1 - waived on the HP-49 ruling: tests/test_lint_cards.py was deleted; card lint is no longer a plugin verb, and david sync --cards only prints proposals.
+- R23.1 - waived on the HP-49 ruling: tests/test_lint_cards.py was deleted; review gates belong to david check.
+- R24.1 - waived on the HP-49 ruling: tests/test_phase_filter.py was deleted; the phase filter survives as david list --phase (tests/test_david_client.py).
 
 ## 3. The contract with david
 
@@ -143,7 +160,7 @@ refuse to do?**
 
 | Condition | What the user sees | What the plugin refuses |
 |---|---|---|
-| `david` is not on `PATH` | An error naming `david` and `PATH` in the page, and `{"ok": false, "error": ...}` from an agent tool — never an empty deck that looks healthy. | Refuses to render from any other source. It does not fall back to a store, a fixture or a cached answer. |
+| `david` is not on `PATH` | An error naming `david` and `PATH` in the page, and a refusal in the `david --json` envelope — never an empty deck that looks healthy. | Refuses to render from any other source. It does not fall back to a store, a fixture or a cached answer. |
 | A repository with no `.david/` | david's own message: `no .david/config.yaml found — fix: run david init in this repository` (exit 2), shown verbatim. | Refuses to create a workspace, guess a docs root or read loose Markdown as items. `david init` is an owner action, not a page action ([PRD](../PRD.md) §5). |
 | A workspace whose `schema_version` is newer than the binary | A refusal naming the config's version, the supported version `1` and the workspace root. | Refuses to open the workspace, downgrade the config, rewrite item files or render a partial page. The measured fact is that david v1.0.0 may still answer, so this gate is the plugin's (section 3). |
 | A card references an `R#` that does not exist | The ref is marked unresolved on the card and the detail shows `unresolved_ref` with david's `message` and `fix`; `david check --json` supplies the finding with its `file`, `field` and `fix`. | Refuses to invent a placeholder item, create an alias id, or silently drop the reference. `david sync --cards` reports the bad ref as a proposal problem, never a state move. |
@@ -164,7 +181,7 @@ refuse to do?**
 | Derived status never written to a tracked file (DOC8 §7) | **Superseded** | Owner ruling D15: state is stored per item in strict YAML and gated by `david check`; derived values become proposals and mismatch reports. |
 | Store history table and 54 backup files | **Deleted** | Git log and the frozen archive; the count is from DOC8 §2, dated 2026-11-30. |
 | Compact one-line output, `trace`, `next`, feature graph, evidence for `passed`, document kind badge | **Kept** | All are read behaviours the PRD carries forward; the page renders david's answers, and [DOC5](DOC5-adoption-ux.md) §7 records why the kill rule stopped growing the agent surface. |
-| Desktop page reading `product.db` through GET routes | **Superseded** | It still reads on request and exposes no write, but the source is `david ... --json`; until that re-pointing lands, PRD §2 describes the target rather than the shipped page (PRD §8). |
+| Desktop page reading `product.db` through GET routes | **Superseded — landed (HP-48)** | The GET routes now call `david ... --json` through `david_client.py`; the store modules are deleted (HP-49), so PRD §2 describes the shipped page. |
 
 ## 6. What this document does NOT specify
 

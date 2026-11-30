@@ -12,9 +12,9 @@ blocked: false
 criteria:
 - id: R23.1
   text: Given a card completed after 2026-11-25 with no review step in its events, when lint runs, then it reports the card; given one that passed review, or completed before that date, it does not.
-  state: passed
-  evidence: '"def test_completed_after_the_rule_date_with_claim_and_no_review_is_flagged() -> None:" -- tests/test_lint_cards.py:161'
-  evidence_level: unit
+  state: waived
+  evidence: '"- R23.1 - waived on the HP-49 ruling: tests/test_lint_cards.py was deleted; review gates belong to david check." -- docs/supporting/DOC10-architecture.md:115'
+  evidence_level: staging
 body: |
   ## Notes
 

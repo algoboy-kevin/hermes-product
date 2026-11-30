@@ -12,9 +12,9 @@ blocked: false
 criteria:
 - id: R21.1
   text: Given an entry added without an origin option, when listed with an origin filter, then it appears under derived; given an owner ruling flag it appears under owner.
-  state: passed
-  evidence: '"def test_list_origin_filter_and_json_rows(home: Path, con, capsys) -> None:" -- tests/test_origin.py:186'
-  evidence_level: unit
+  state: waived
+  evidence: '"- R21.1 - waived on the HP-49 ruling: tests/test_origin.py was deleted; provenance now lives in item bodies, not as a field or a list filter." -- docs/supporting/DOC10-architecture.md:113'
+  evidence_level: staging
 body: |
   ## Notes
 
