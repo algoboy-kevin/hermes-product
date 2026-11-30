@@ -1,0 +1,56 @@
+- id: 1
+  title: Lessons from an earlier feature-graph prototype
+  kind: research
+  summary: 'Findings from building and testing an earlier, narrower prototype (a feature graph with state and links only) that shaped this design: what agents did and did not do, and which documents drifted.'
+  body: DOC1-lessons-from-an-earlier-feature-graph-pr.md
+  status: current
+- id: 2
+  title: Desktop page layout
+  kind: design
+  summary: 'The single desktop page: a project switcher with a New project dialog, six focus views that open on the rendered PRD, card views grouped by state, and for features only a Cards | Graph toggle.'
+  body: DOC2-desktop-page-layout.md
+  status: current
+  notes: phase v1.1
+  updated_at: '2026-11-25T07:48:49+00:00'
+- id: 3
+  title: hermes-product
+  kind: prd
+  summary: 'The product requirements document for hermes-product: problem, goals, users, scope, decisions and risks.'
+  body: DOC3-hermes-product.md
+  status: current
+  updated_at: '2026-11-23T12:44:52+00:00'
+- id: 4
+  title: Agent test results (HP-11 pilot)
+  kind: research
+  summary: 'Pilot of whether `trace`, `next` and the shipped guidance help an agent answer product questions: accuracy equal to files-only, 44% more tool calls, kill rule triggered; the useful findings are the stale records and the missing PRD-goal hop.'
+  body: DOC4-agent-test-results--hp-11-pilot.md
+  status: current
+- id: 5
+  title: 'v-next input: adoption UX and the entity body model'
+  kind: design
+  summary: What the first real adoption (the go-mm-driver migration) cost, the ten authoring frictions it exposed, a proposed order of work, and an assessment of the owner's title+description+on-demand-body model with the cases where documents should survive.
+  body: DOC5-v-next-input--adoption-ux-and-the-entity.md
+  status: current
+  updated_at: '2026-11-23T12:59:01+00:00'
+- id: 6
+  title: hermes-product v0.1
+  kind: release_notes
+  summary: 'Open release notes for the next hermes-product version: features by F# and commit, fixes by card key and commit; frozen at the cut.'
+  body: DOC6-hermes-product-v0-1.md
+  status: current
+  updated_at: '2026-11-25T11:22:35+00:00'
+- id: 7
+  title: hermes-product v0.1.1 (UNRELEASED)
+  kind: release_notes
+  summary: Patch release for the minor issues the owner found after v0.1.0.
+  body: DOC7-hermes-product-v0-1-1--unreleased.md
+  status: current
+  updated_at: '2026-11-25T12:15:09+00:00'
+- id: 8
+  title: hermes-product v1.0.0 PRD (draft)
+  kind: design
+  summary: 'Draft PRD for v1.0.0: product knowledge moves from SQLite into repo files (YAML requirements, Markdown features/specs/docs), CLI reduced to init, validate, check, sync and display, desktop page read-only. Holds model, migration plan, pending requirements, open decisions.'
+  body: DOC8-hermes-product-v1-0-0-prd--draft.md
+  status: current
+  notes: kanban card HP-41 (t_2d1224ba); repo copy docs/supporting/DOC8-v1.0.0-prd.md; owner direction 2026-11-30
+  updated_at: '2026-11-30T05:00:33+00:00'

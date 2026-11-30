@@ -1,0 +1,319 @@
+- id: 1
+  requirement_id: 1
+  text: Given no project, when a project `shop` is added, then it exists and an R1 created in it is `R1` only in that project.
+  status: passed
+  evidence: '"assert store.next_id(con, "other", "R") == 1" -- tests/test_project_cli.py:64'
+  evidence_level: unit
+  notes: Unit test; make test 1028 passed at 6f916a6.
+  updated_at: '2026-11-25T08:52:01+00:00'
+- id: 2
+  requirement_id: 1
+  text: Given two projects, when each adds a requirement, then both are `R1` and neither can link to the other's.
+  status: passed
+  evidence: '"def test_ids_are_per_project(home: Path, capsys) -> None:" -- tests/test_entities.py:111'
+  evidence_level: unit
+  notes: Also tests/test_store.py:90 test_link_rows_cannot_cross_projects (no cross-project link); make test 1028 passed at 6f916a6.
+  updated_at: '2026-11-25T08:52:03+00:00'
+- id: 3
+  requirement_id: 2
+  text: Given a valid payload, when `add R` runs, then it prints the new ID and the entry appears in `list`.
+  status: passed
+  evidence: '"def test_add_requirement_prints_the_new_id_and_lists_it(home: Path, capsys) -> None:" -- tests/test_entities.py:38'
+  evidence_level: unit
+  notes: Unit test; make test 1028 passed at 6f916a6.
+  updated_at: '2026-11-25T08:52:05+00:00'
+- id: 4
+  requirement_id: 2
+  text: Given a missing required field, when `add` runs, then it fails naming the field and creates nothing.
+  status: passed
+  evidence: '"def test_missing_required_field_names_it_and_creates_nothing(" -- tests/test_entities.py:134'
+  evidence_level: unit
+  notes: Unit test; make test 1028 passed at 6f916a6.
+  updated_at: '2026-11-25T08:52:06+00:00'
+- id: 5
+  requirement_id: 3
+  text: Given R1 and F1, when linked, then `trace R1` lists F1 and `trace F1` lists R1.
+  status: passed
+  evidence: tests/test_links.py::test_show_shows_the_link_on_both_sides_A5; suite 793 passed at 0d3649c
+  evidence_level: unit
+  updated_at: '2026-11-23T08:39:11+00:00'
+- id: 6
+  requirement_id: 3
+  text: Given a retired or unknown ID, when `link` runs, then it fails and the link table is unchanged.
+  status: passed
+  evidence: tests/test_links.py::test_an_unknown_id_leaves_the_link_table_unchanged_A6; suite 793 passed at 0d3649c
+  evidence_level: unit
+  updated_at: '2026-11-23T08:39:11+00:00'
+- id: 7
+  requirement_id: 4
+  text: Given an `approved` requirement with no spec or criterion, when moved to `in_progress`, then it is refused naming what is missing.
+  status: passed
+  evidence: '"def test_in_progress_needs_a_linked_spec(home: Path, con, capsys) -> None:" -- tests/test_status_rules.py:66'
+  evidence_level: unit
+  notes: Also tests/test_status_rules.py:86 test_in_progress_needs_a_criterion (the criterion half); make test 1028 passed at 6f916a6.
+  updated_at: '2026-11-25T08:52:08+00:00'
+- id: 8
+  requirement_id: 4
+  text: Given a requirement with a `not_run` criterion, when moved to `done`, then it is refused.
+  status: passed
+  evidence: tests/test_status_rules.py::test_done_needs_every_criterion_passed_or_waived; suite 793 passed at 0d3649c
+  evidence_level: unit
+  updated_at: '2026-11-23T08:39:11+00:00'
+- id: 9
+  requirement_id: 5
+  text: Given 20 requirements, when `list R` runs, then output is exactly 20 lines and no entry exceeds one line.
+  status: passed
+  evidence: tests/test_output.py::test_list_r_prints_exactly_one_line_per_requirement; suite 793 passed at 0d3649c
+  evidence_level: unit
+  updated_at: '2026-11-23T08:39:11+00:00'
+- id: 10
+  requirement_id: 6
+  text: Given R3 with features, specs, criteria and a card, when `trace R3` runs, then all four kinds are listed.
+  status: passed
+  evidence: '"def test_trace_r_lists_four_kinds(shop, capsys) -> None:" -- tests/test_trace.py:74'
+  evidence_level: unit
+  notes: Unit test; make test 1028 passed at 6f916a6.
+  updated_at: '2026-11-25T08:52:10+00:00'
+- id: 11
+  requirement_id: 7
+  text: Given a blocked feature and an unblocked `must` one, when `next` runs, then the unblocked one is first and the blocked one is absent.
+  status: passed
+  evidence: tests/test_next.py::test_a11_blocked_feature_absent_from_ready; suite 793 passed at 0d3649c
+  evidence_level: unit
+  updated_at: '2026-11-23T08:39:11+00:00'
+- id: 12
+  requirement_id: 8
+  text: Given an `in_progress` requirement with no criterion, when `lint` runs, then `no_criteria` is reported as an error and the exit code is non-zero.
+  status: passed
+  evidence: tests/test_lint.py::test_a12_no_criteria_is_an_error_and_exit_is_non_zero; suite 793 passed at 0d3649c
+  evidence_level: unit
+  updated_at: '2026-11-23T08:39:11+00:00'
+- id: 13
+  requirement_id: 8
+  text: Given an `approved` requirement with no feature, when `lint` runs, then `orphan_requirement` is a warning and the exit code is zero.
+  status: passed
+  evidence: tests/test_lint.py::test_a13_orphan_requirement_is_a_warning_and_exit_is_zero; suite 793 passed at 0d3649c
+  evidence_level: unit
+  updated_at: '2026-11-23T08:39:11+00:00'
+- id: 14
+  requirement_id: 9
+  text: Given F1 needs F2, when F2 is made to need F1, then the edge is rejected as a cycle.
+  status: passed
+  evidence: tests/test_links.py::test_feature_dependency_cycle_is_refused_A14; suite 793 passed at 0d3649c
+  evidence_level: unit
+  updated_at: '2026-11-23T08:39:11+00:00'
+- id: 15
+  requirement_id: 9
+  text: Given a chain of mandatory edges, when `graph --critical` runs, then it prints the longest chain.
+  status: passed
+  evidence: tests/test_links.py::test_graph_critical_prints_the_longest_mandatory_chain_A15; suite 793 passed at 0d3649c
+  evidence_level: unit
+  updated_at: '2026-11-23T08:39:11+00:00'
+- id: 16
+  requirement_id: 10
+  text: Given a DOC linked to F2, when `show F2` runs, then the DOC appears as one line with its summary and no body.
+  status: passed
+  evidence: tests/test_docs.py::test_show_feature_lists_the_doc_summary_and_no_body_A16; suite 793 passed at 0d3649c
+  evidence_level: unit
+  updated_at: '2026-11-23T08:39:11+00:00'
+- id: 17
+  requirement_id: 10
+  text: Given a 50 KB DOC, when `doc read DOC1 --section Retries --max-chars 4000` runs, then at most 4000 characters of that section are returned.
+  status: passed
+  evidence: tests/test_doc_read.py::test_a_fifty_kilobyte_section_is_cut_at_four_thousand_chars_A17; suite 793 passed at 0d3649c
+  evidence_level: unit
+  updated_at: '2026-11-23T08:39:11+00:00'
+- id: 18
+  requirement_id: 11
+  text: Given the PRD mentions a reference to R99 which does not exist, when `scan-prd` runs, then it reports a broken reference.
+  status: passed
+  evidence: tests/test_scan_prd.py::test_a18_scan_prd_reports_a_reference_to_a_missing_requirement; suite 793 passed at 0d3649c
+  evidence_level: unit
+  updated_at: '2026-11-23T08:39:11+00:00'
+- id: 19
+  requirement_id: 12
+  text: Given a card linked to S2, when the card moves to Done, then S2 becomes `implemented`, never `verified`.
+  status: passed
+  evidence: tests/test_external.py::test_a19_done_card_marks_a_spec_implemented_not_verified; suite 793 passed at 0d3649c
+  evidence_level: unit
+  updated_at: '2026-11-23T08:39:11+00:00'
+- id: 20
+  requirement_id: 12
+  text: Given S2 `verified`, when its card moves backward, then a warning is raised and S2 is unchanged.
+  status: passed
+  evidence: tests/test_external.py::test_a20_verified_with_a_card_in_ready_warns_and_changes_nothing; suite 793 passed at 0d3649c
+  evidence_level: unit
+  updated_at: '2026-11-23T08:39:11+00:00'
+- id: 21
+  requirement_id: 13
+  text: Given a project, when exported, then rows are YAML, each body is a markdown file and the output is stable across two runs.
+  status: passed
+  evidence: tests/test_export.py::test_a21_two_exports_are_byte_identical; suite 793 passed at 0d3649c
+  evidence_level: unit
+  updated_at: '2026-11-23T08:39:11+00:00'
+- id: 22
+  requirement_id: 13
+  text: Given an export, when imported into an empty store, then a second export is byte-identical.
+  status: passed
+  evidence: tests/test_import.py::test_a22_import_into_empty_store_reexport_byte_identical; suite 793 passed at 0d3649c
+  evidence_level: unit
+  updated_at: '2026-11-23T08:39:11+00:00'
+- id: 23
+  requirement_id: 14
+  text: Given a session whose directory is not inside a project, then the plugin adds nothing to the prompt; inside one, it adds at most 600 characters.
+  status: passed
+  evidence: tests/test_guidance.py::test_a23_outside_a_project_adds_nothing_to_the_prompt and ::test_a23_inside_a_project_stays_within_the_budget; suite 793 passed at 0d3649c
+  evidence_level: unit
+  updated_at: '2026-11-23T08:39:11+00:00'
+- id: 24
+  requirement_id: 15
+  text: Given a package no entry lists, when `lint --coverage` runs, then the package is reported as uncovered.
+  status: passed
+  evidence: tests/test_lint_coverage.py::test_a24_a_package_no_entry_lists_is_reported_uncovered; suite 793 passed at 0d3649c
+  evidence_level: unit
+  updated_at: '2026-11-23T08:39:11+00:00'
+- id: 25
+  requirement_id: 16
+  text: Given every reference in `docs/`, when checked against `docs/index.md`, then each resolves and no ID is duplicated.
+  status: passed
+  evidence: 'import-md docs --project hermes-product on the real docs/: 0 cross-check problems, re-run 0 inserted/0 conflicts; tests/test_importmd.py end-to-end section; suite 793 passed at 0d3649c'
+  evidence_level: integration
+  updated_at: '2026-11-23T08:39:11+00:00'
+- id: 26
+  requirement_id: 17
+  text: Given the page is open, when a user submits the New project dialog with a slug, a name and an optional root, then the project is created and selected; a duplicate or invalid slug shows an error and creates nothing.
+  status: passed
+  evidence: "owner acceptance 2026-11-25 (card HP-34): the page was driven in the running desktop app and approved ('Its beautiful'); the same behaviours are pinned by tests/ui/esm-render.mjs session A."
+  evidence_level: staging
+  updated_at: '2026-11-25T11:21:23+00:00'
+- id: 27
+  requirement_id: 17
+  text: Given several projects, when the user picks one in the switcher (header band, as the kanban board switcher), then every view shows that project's data, and the choice is remembered the next time the page opens.
+  status: passed
+  evidence: "owner acceptance 2026-11-25 (card HP-34): the page was driven in the running desktop app and approved ('Its beautiful'); the same behaviours are pinned by tests/ui/esm-render.mjs session A."
+  evidence_level: staging
+  updated_at: '2026-11-25T11:21:25+00:00'
+- id: 28
+  requirement_id: 17
+  text: Given a project with a PRD, when the page opens or the project is switched, then it lands on the PRD view showing the PRD as rendered markdown (headings, tables, lists, code, links) with no status tabs; with no PRD it shows an empty state naming the command that adds one.
+  status: passed
+  evidence: "owner acceptance 2026-11-25 (card HP-34): the page was driven in the running desktop app and approved ('Its beautiful'); the same behaviours are pinned by tests/ui/esm-render.mjs session A."
+  evidence_level: staging
+  updated_at: '2026-11-25T11:21:27+00:00'
+- id: 29
+  requirement_id: 17
+  text: Given any view, when the user presses PRD, Requirements, Acceptance, Features, Specs or Docs, then that view replaces the content without reloading the project, and the active button is highlighted.
+  status: passed
+  evidence: "owner acceptance 2026-11-25 (card HP-34): the page was driven in the running desktop app and approved ('Its beautiful'); the same behaviours are pinned by tests/ui/esm-render.mjs session A."
+  evidence_level: staging
+  updated_at: '2026-11-25T11:21:28+00:00'
+- id: 30
+  requirement_id: 18
+  text: Given Requirements, Acceptance, Specs or Docs, when opened, then the default view is cards (not a timeline) showing id, title, a status chip, a one-line summary and link counts, and clicking a card opens a detail panel.
+  status: passed
+  evidence: "owner acceptance 2026-11-25 (card HP-34): the page was driven in the running desktop app and approved ('Its beautiful'); the same behaviours are pinned by tests/ui/esm-render.mjs session A."
+  evidence_level: staging
+  updated_at: '2026-11-25T11:21:30+00:00'
+- id: 31
+  requirement_id: 18
+  text: Given a card view, when opened, then status tabs show All plus one tab per state with counts; All lists cards sorted by workflow state order and then id; choosing a state shows only that state's cards; the counts sum to the total.
+  status: passed
+  evidence: "owner acceptance 2026-11-25 (card HP-34): the page was driven in the running desktop app and approved ('Its beautiful'); the same behaviours are pinned by tests/ui/esm-render.mjs session A."
+  evidence_level: staging
+  updated_at: '2026-11-25T11:21:32+00:00'
+- id: 32
+  requirement_id: 18
+  text: Given Features, when opened, then a Cards
+  status: passed
+  evidence: "owner acceptance 2026-11-25 (card HP-34): the page was driven in the running desktop app and approved ('Its beautiful'); the same behaviours are pinned by tests/ui/esm-render.mjs session A."
+  evidence_level: staging
+  updated_at: '2026-11-25T11:21:33+00:00'
+- id: 33
+  requirement_id: 17
+  text: Given any view, when inspected, then the only write control is New project; every entry's detail shows the command that changes it instead of an edit form.
+  status: passed
+  evidence: "owner acceptance 2026-11-25 (card HP-34): the page was driven in the running desktop app and approved ('Its beautiful'); the same behaviours are pinned by tests/ui/esm-render.mjs session A."
+  evidence_level: staging
+  updated_at: '2026-11-25T11:21:35+00:00'
+- id: 34
+  requirement_id: 19
+  text: Given a project, when `add DOC --kind release_notes` and `--kind run_log` run, then both are stored with that kind, and an unknown kind is refused with a message that lists them.
+  status: passed
+  evidence: '"assert store.get_entity("shop", "DOC2")["row"]["kind"] == "run_log"" -- tests/test_doc_kinds.py:106'
+  evidence_level: unit
+  updated_at: '2026-11-25T07:49:18+00:00'
+- id: 35
+  requirement_id: 20
+  text: Given the Docs deck opens, when it renders, then All is checked and every document is shown.
+  status: passed
+  evidence: 'unit pin: tests/ui/esm-render.mjs (kind filter checks); owner acceptance 2026-11-25 (HP-34) in the running app.'
+  evidence_level: staging
+  notes: "Owner approval pending: only an automated node render check exists (tests/ui/esm-render.mjs, stubbed components), not acceptance on the live desktop page. Parent passed it on 2026-11-25 and withdrew it the same day on the owner's rule (UI needs human approval)."
+  updated_at: '2026-11-25T11:21:37+00:00'
+- id: 36
+  requirement_id: 20
+  text: Given the filter, when one or more kinds are checked, then only documents of those kinds show and All is unchecked; unchecking the last kind returns to All.
+  status: passed
+  evidence: 'unit pin: tests/ui/esm-render.mjs (kind filter checks); owner acceptance 2026-11-25 (HP-34) in the running app.'
+  evidence_level: staging
+  notes: "Owner approval pending: only an automated node render check exists (tests/ui/esm-render.mjs, stubbed components), not acceptance on the live desktop page. Parent passed it on 2026-11-25 and withdrew it the same day on the owner's rule (UI needs human approval)."
+  updated_at: '2026-11-25T11:21:39+00:00'
+- id: 37
+  requirement_id: 20
+  text: Given the Docs toolbar, when it renders, then the kind filter sits directly after the last state tab.
+  status: passed
+  evidence: 'unit pin: tests/ui/esm-render.mjs (kind filter checks); owner acceptance 2026-11-25 (HP-34) in the running app.'
+  evidence_level: staging
+  notes: "Owner approval pending: only an automated node render check exists (tests/ui/esm-render.mjs, stubbed components), not acceptance on the live desktop page. Parent passed it on 2026-11-25 and withdrew it the same day on the owner's rule (UI needs human approval)."
+  updated_at: '2026-11-25T11:21:40+00:00'
+- id: 38
+  requirement_id: 20
+  text: Given a state tab and a kind selection, when both are set, then the cards shown satisfy both.
+  status: passed
+  evidence: 'unit pin: tests/ui/esm-render.mjs (kind filter checks); owner acceptance 2026-11-25 (HP-34) in the running app.'
+  evidence_level: staging
+  notes: "Owner approval pending: only an automated node render check exists (tests/ui/esm-render.mjs, stubbed components), not acceptance on the live desktop page. Parent passed it on 2026-11-25 and withdrew it the same day on the owner's rule (UI needs human approval)."
+  updated_at: '2026-11-25T11:21:42+00:00'
+- id: 39
+  requirement_id: 21
+  text: Given an entry added without an origin option, when listed with an origin filter, then it appears under derived; given an owner ruling flag it appears under owner.
+  status: passed
+  evidence: '"def test_list_origin_filter_and_json_rows(home: Path, con, capsys) -> None:" -- tests/test_origin.py:186'
+  evidence_level: unit
+  updated_at: '2026-11-25T09:57:58+00:00'
+- id: 40
+  requirement_id: 22
+  text: Given a ready card whose body has no R#/F#/S# reference, when lint runs, then it reports the card; given a card that cites one, it does not.
+  status: passed
+  evidence: '"def test_ready_card_without_a_ref_is_flagged() -> None:" -- tests/test_lint_cards.py:127'
+  evidence_level: unit
+  updated_at: '2026-11-25T09:58:01+00:00'
+- id: 41
+  requirement_id: 23
+  text: Given a card completed after 2026-11-25 with no review step in its events, when lint runs, then it reports the card; given one that passed review, or completed before that date, it does not.
+  status: passed
+  evidence: '"def test_completed_after_the_rule_date_with_claim_and_no_review_is_flagged() -> None:" -- tests/test_lint_cards.py:161'
+  evidence_level: unit
+  updated_at: '2026-11-25T09:58:03+00:00'
+- id: 42
+  requirement_id: 24
+  text: Given requirements with phases v0.1 and v0.2, when `list R --phase v0.1` runs, then only the v0.1 ones are listed; given an unknown phase, then nothing is listed and the exit code is 0.
+  status: passed
+  evidence: '"def test_unknown_phase_lists_nothing_and_exits_zero(home: Path, capsys) -> None:" -- tests/test_phase_filter.py:104'
+  evidence_level: unit
+  notes: Also tests/test_phase_filter.py:67 test_list_filters_r_and_f_by_phase (v0.1 vs v0.2); make test 1064 passed at 0bd96a3.
+  updated_at: '2026-11-25T10:19:55+00:00'
+- id: 43
+  requirement_id: 25
+  text: "Given any document card in the Docs deck, when it renders, then it shows a kind badge in the same pill as the state chip (same radius, padding, font size and 6 px dot) labelled with the document's kind, and the PRD badge keeps its PRD label and yellow #eab308."
+  status: passed
+  evidence: 'labels/colours/pill pinned by tests/ui/core.test.mjs (kindBadge) and tests/ui/esm-render.mjs (fixture deck: report, release notes, run log); owner accepted the rendering 2026-11-25.'
+  evidence_level: staging
+  updated_at: '2026-11-25T11:21:44+00:00'
+- id: 44
+  requirement_id: 25
+  text: 'Given the badge, when the page renders, then no badge appears on non-document cards, no new control or write path is added, and the view buttons, status tabs and kind filter behave exactly as before: the pre-existing UI checks pass unmodified.'
+  status: passed
+  evidence: tests/ui/esm-render.mjs asserts zero badges on the requirements, acceptance, features and specs decks and that the pre-existing checks pass unmodified; owner accepted 2026-11-25.
+  evidence_level: staging
+  updated_at: '2026-11-25T11:21:46+00:00'

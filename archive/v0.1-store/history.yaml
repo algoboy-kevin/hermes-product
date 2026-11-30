@@ -1,0 +1,1014 @@
+- entity_type: doc
+  entity_id: 3
+  change: body changed
+  at: '2026-11-23T08:34:58+00:00'
+- entity_type: criterion
+  entity_id: 5
+  change: status not_run -> passed
+  at: '2026-11-23T08:39:11+00:00'
+- entity_type: criterion
+  entity_id: 6
+  change: status not_run -> passed
+  at: '2026-11-23T08:39:11+00:00'
+- entity_type: criterion
+  entity_id: 8
+  change: status not_run -> passed
+  at: '2026-11-23T08:39:11+00:00'
+- entity_type: criterion
+  entity_id: 9
+  change: status not_run -> passed
+  at: '2026-11-23T08:39:11+00:00'
+- entity_type: criterion
+  entity_id: 11
+  change: status not_run -> passed
+  at: '2026-11-23T08:39:11+00:00'
+- entity_type: criterion
+  entity_id: 12
+  change: status not_run -> passed
+  at: '2026-11-23T08:39:11+00:00'
+- entity_type: criterion
+  entity_id: 13
+  change: status not_run -> passed
+  at: '2026-11-23T08:39:11+00:00'
+- entity_type: criterion
+  entity_id: 14
+  change: status not_run -> passed
+  at: '2026-11-23T08:39:11+00:00'
+- entity_type: criterion
+  entity_id: 15
+  change: status not_run -> passed
+  at: '2026-11-23T08:39:11+00:00'
+- entity_type: criterion
+  entity_id: 16
+  change: status not_run -> passed
+  at: '2026-11-23T08:39:11+00:00'
+- entity_type: criterion
+  entity_id: 17
+  change: status not_run -> passed
+  at: '2026-11-23T08:39:11+00:00'
+- entity_type: criterion
+  entity_id: 18
+  change: status not_run -> passed
+  at: '2026-11-23T08:39:11+00:00'
+- entity_type: criterion
+  entity_id: 19
+  change: status not_run -> passed
+  at: '2026-11-23T08:39:11+00:00'
+- entity_type: criterion
+  entity_id: 20
+  change: status not_run -> passed
+  at: '2026-11-23T08:39:11+00:00'
+- entity_type: criterion
+  entity_id: 21
+  change: status not_run -> passed
+  at: '2026-11-23T08:39:11+00:00'
+- entity_type: criterion
+  entity_id: 22
+  change: status not_run -> passed
+  at: '2026-11-23T08:39:11+00:00'
+- entity_type: criterion
+  entity_id: 23
+  change: status not_run -> passed
+  at: '2026-11-23T08:39:11+00:00'
+- entity_type: criterion
+  entity_id: 24
+  change: status not_run -> passed
+  at: '2026-11-23T08:39:11+00:00'
+- entity_type: criterion
+  entity_id: 25
+  change: status not_run -> passed
+  at: '2026-11-23T08:39:11+00:00'
+- entity_type: doc
+  entity_id: 5
+  change: linked R2
+  at: '2026-11-23T11:53:14+00:00'
+- entity_type: requirement
+  entity_id: 2
+  change: linked DOC5
+  at: '2026-11-23T11:53:14+00:00'
+- entity_type: doc
+  entity_id: 5
+  change: linked R5
+  at: '2026-11-23T11:53:17+00:00'
+- entity_type: requirement
+  entity_id: 5
+  change: linked DOC5
+  at: '2026-11-23T11:53:17+00:00'
+- entity_type: doc
+  entity_id: 5
+  change: linked R7
+  at: '2026-11-23T11:53:20+00:00'
+- entity_type: requirement
+  entity_id: 7
+  change: linked DOC5
+  at: '2026-11-23T11:53:20+00:00'
+- entity_type: doc
+  entity_id: 5
+  change: linked R8
+  at: '2026-11-23T11:53:22+00:00'
+- entity_type: requirement
+  entity_id: 8
+  change: linked DOC5
+  at: '2026-11-23T11:53:22+00:00'
+- entity_type: doc
+  entity_id: 5
+  change: linked R10
+  at: '2026-11-23T11:53:24+00:00'
+- entity_type: requirement
+  entity_id: 10
+  change: linked DOC5
+  at: '2026-11-23T11:53:24+00:00'
+- entity_type: doc
+  entity_id: 5
+  change: linked R13
+  at: '2026-11-23T11:53:26+00:00'
+- entity_type: requirement
+  entity_id: 13
+  change: linked DOC5
+  at: '2026-11-23T11:53:26+00:00'
+- entity_type: doc
+  entity_id: 5
+  change: body changed
+  at: '2026-11-23T11:59:04+00:00'
+- entity_type: doc
+  entity_id: 5
+  change: body changed
+  at: '2026-11-23T12:16:23+00:00'
+- entity_type: doc
+  entity_id: 5
+  change: body changed
+  at: '2026-11-23T12:26:25+00:00'
+- entity_type: doc
+  entity_id: 5
+  change: body changed
+  at: '2026-11-23T12:33:47+00:00'
+- entity_type: doc
+  entity_id: 5
+  change: body changed
+  at: '2026-11-23T12:44:55+00:00'
+- entity_type: doc
+  entity_id: 5
+  change: body changed
+  at: '2026-11-23T12:59:01+00:00'
+- entity_type: requirement
+  entity_id: 19
+  change: linked F5
+  at: '2026-11-25T07:48:49+00:00'
+- entity_type: feature
+  entity_id: 5
+  change: linked R19
+  at: '2026-11-25T07:48:49+00:00'
+- entity_type: requirement
+  entity_id: 19
+  change: linked S1
+  at: '2026-11-25T07:48:49+00:00'
+- entity_type: spec
+  entity_id: 1
+  change: linked R19
+  at: '2026-11-25T07:48:49+00:00'
+- entity_type: requirement
+  entity_id: 20
+  change: linked F11
+  at: '2026-11-25T07:48:49+00:00'
+- entity_type: feature
+  entity_id: 11
+  change: linked R20
+  at: '2026-11-25T07:48:49+00:00'
+- entity_type: requirement
+  entity_id: 20
+  change: linked S4
+  at: '2026-11-25T07:48:49+00:00'
+- entity_type: spec
+  entity_id: 4
+  change: linked R20
+  at: '2026-11-25T07:48:49+00:00'
+- entity_type: doc
+  entity_id: 2
+  change: linked DOC2
+  at: '2026-11-25T07:48:49+00:00'
+- entity_type: requirement
+  entity_id: 20
+  change: linked R20
+  at: '2026-11-25T07:48:49+00:00'
+- entity_type: requirement
+  entity_id: 21
+  change: linked F2
+  at: '2026-11-25T07:48:49+00:00'
+- entity_type: feature
+  entity_id: 2
+  change: linked R21
+  at: '2026-11-25T07:48:49+00:00'
+- entity_type: requirement
+  entity_id: 21
+  change: linked S1
+  at: '2026-11-25T07:48:49+00:00'
+- entity_type: spec
+  entity_id: 1
+  change: linked R21
+  at: '2026-11-25T07:48:49+00:00'
+- entity_type: requirement
+  entity_id: 22
+  change: linked F4
+  at: '2026-11-25T07:48:49+00:00'
+- entity_type: feature
+  entity_id: 4
+  change: linked R22
+  at: '2026-11-25T07:48:49+00:00'
+- entity_type: requirement
+  entity_id: 22
+  change: linked S2
+  at: '2026-11-25T07:48:49+00:00'
+- entity_type: spec
+  entity_id: 2
+  change: linked R22
+  at: '2026-11-25T07:48:49+00:00'
+- entity_type: criterion
+  entity_id: 34
+  change: status not_run -> passed
+  at: '2026-11-25T07:49:03+00:00'
+- entity_type: criterion
+  entity_id: 35
+  change: status not_run -> passed
+  at: '2026-11-25T07:49:05+00:00'
+- entity_type: criterion
+  entity_id: 36
+  change: status not_run -> passed
+  at: '2026-11-25T07:49:07+00:00'
+- entity_type: criterion
+  entity_id: 37
+  change: status not_run -> passed
+  at: '2026-11-25T07:49:08+00:00'
+- entity_type: criterion
+  entity_id: 38
+  change: status not_run -> passed
+  at: '2026-11-25T07:49:10+00:00'
+- entity_type: criterion
+  entity_id: 1
+  change: status not_run -> passed
+  at: '2026-11-25T08:51:42+00:00'
+- entity_type: criterion
+  entity_id: 2
+  change: status not_run -> passed
+  at: '2026-11-25T08:51:44+00:00'
+- entity_type: criterion
+  entity_id: 3
+  change: status not_run -> passed
+  at: '2026-11-25T08:51:46+00:00'
+- entity_type: criterion
+  entity_id: 4
+  change: status not_run -> passed
+  at: '2026-11-25T08:51:47+00:00'
+- entity_type: criterion
+  entity_id: 7
+  change: status not_run -> passed
+  at: '2026-11-25T08:51:49+00:00'
+- entity_type: criterion
+  entity_id: 10
+  change: status not_run -> passed
+  at: '2026-11-25T08:51:51+00:00'
+- entity_type: criterion
+  entity_id: 35
+  change: status passed -> not_run
+  at: '2026-11-25T08:52:24+00:00'
+- entity_type: criterion
+  entity_id: 36
+  change: status passed -> not_run
+  at: '2026-11-25T08:52:27+00:00'
+- entity_type: criterion
+  entity_id: 37
+  change: status passed -> not_run
+  at: '2026-11-25T08:52:29+00:00'
+- entity_type: criterion
+  entity_id: 38
+  change: status passed -> not_run
+  at: '2026-11-25T08:52:30+00:00'
+- entity_type: requirement
+  entity_id: 1
+  change: status draft -> approved
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 1
+  change: status approved -> in_progress
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 1
+  change: status in_progress -> done
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 2
+  change: status draft -> approved
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 2
+  change: status approved -> in_progress
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 2
+  change: status in_progress -> done
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 3
+  change: status draft -> approved
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 3
+  change: status approved -> in_progress
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 3
+  change: status in_progress -> done
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 4
+  change: status draft -> approved
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 4
+  change: status approved -> in_progress
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 4
+  change: status in_progress -> done
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 5
+  change: status draft -> approved
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 5
+  change: status approved -> in_progress
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 5
+  change: status in_progress -> done
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 6
+  change: status draft -> approved
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 6
+  change: status approved -> in_progress
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 6
+  change: status in_progress -> done
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 7
+  change: status draft -> approved
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 7
+  change: status approved -> in_progress
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 7
+  change: status in_progress -> done
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 8
+  change: status draft -> approved
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 8
+  change: status approved -> in_progress
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 8
+  change: status in_progress -> done
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 9
+  change: status draft -> approved
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 9
+  change: status approved -> in_progress
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 9
+  change: status in_progress -> done
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 10
+  change: status draft -> approved
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 10
+  change: status approved -> in_progress
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 10
+  change: status in_progress -> done
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 11
+  change: status draft -> approved
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 11
+  change: status approved -> in_progress
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 11
+  change: status in_progress -> done
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 12
+  change: status draft -> approved
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 12
+  change: status approved -> in_progress
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 12
+  change: status in_progress -> done
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 13
+  change: status draft -> approved
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 13
+  change: status approved -> in_progress
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 13
+  change: status in_progress -> done
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 14
+  change: status draft -> approved
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 14
+  change: status approved -> in_progress
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 14
+  change: status in_progress -> done
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 15
+  change: status draft -> approved
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 15
+  change: status approved -> in_progress
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 15
+  change: status in_progress -> done
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 16
+  change: status draft -> approved
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 16
+  change: status approved -> in_progress
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 16
+  change: status in_progress -> done
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 19
+  change: status draft -> approved
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 19
+  change: status approved -> in_progress
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 19
+  change: status in_progress -> done
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 21
+  change: unlinked F2
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: feature
+  entity_id: 2
+  change: unlinked R21
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 22
+  change: unlinked F4
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: feature
+  entity_id: 4
+  change: unlinked R22
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 21
+  change: linked F12
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: feature
+  entity_id: 12
+  change: linked R21
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: requirement
+  entity_id: 22
+  change: linked F13
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: feature
+  entity_id: 13
+  change: linked R22
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: feature
+  entity_id: 1
+  change: status planned -> in_progress
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: feature
+  entity_id: 1
+  change: status in_progress -> shipped
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: feature
+  entity_id: 2
+  change: status planned -> in_progress
+  at: '2026-11-25T08:54:01+00:00'
+- entity_type: feature
+  entity_id: 2
+  change: status in_progress -> shipped
+  at: '2026-11-25T08:54:02+00:00'
+- entity_type: feature
+  entity_id: 3
+  change: status planned -> in_progress
+  at: '2026-11-25T08:54:02+00:00'
+- entity_type: feature
+  entity_id: 3
+  change: status in_progress -> shipped
+  at: '2026-11-25T08:54:02+00:00'
+- entity_type: feature
+  entity_id: 4
+  change: status planned -> in_progress
+  at: '2026-11-25T08:54:02+00:00'
+- entity_type: feature
+  entity_id: 4
+  change: status in_progress -> shipped
+  at: '2026-11-25T08:54:02+00:00'
+- entity_type: feature
+  entity_id: 5
+  change: status planned -> in_progress
+  at: '2026-11-25T08:54:02+00:00'
+- entity_type: feature
+  entity_id: 5
+  change: status in_progress -> shipped
+  at: '2026-11-25T08:54:02+00:00'
+- entity_type: feature
+  entity_id: 6
+  change: status planned -> in_progress
+  at: '2026-11-25T08:54:02+00:00'
+- entity_type: feature
+  entity_id: 6
+  change: status in_progress -> shipped
+  at: '2026-11-25T08:54:02+00:00'
+- entity_type: feature
+  entity_id: 7
+  change: status planned -> in_progress
+  at: '2026-11-25T08:54:02+00:00'
+- entity_type: feature
+  entity_id: 7
+  change: status in_progress -> shipped
+  at: '2026-11-25T08:54:02+00:00'
+- entity_type: feature
+  entity_id: 8
+  change: status planned -> in_progress
+  at: '2026-11-25T08:54:02+00:00'
+- entity_type: feature
+  entity_id: 8
+  change: status in_progress -> shipped
+  at: '2026-11-25T08:54:02+00:00'
+- entity_type: feature
+  entity_id: 9
+  change: status planned -> in_progress
+  at: '2026-11-25T08:54:02+00:00'
+- entity_type: feature
+  entity_id: 9
+  change: status in_progress -> shipped
+  at: '2026-11-25T08:54:02+00:00'
+- entity_type: feature
+  entity_id: 10
+  change: status in_progress -> shipped
+  at: '2026-11-25T08:54:02+00:00'
+- entity_type: requirement
+  entity_id: 21
+  change: status draft -> approved
+  at: '2026-11-25T08:54:02+00:00'
+- entity_type: requirement
+  entity_id: 21
+  change: status approved -> in_progress
+  at: '2026-11-25T08:54:02+00:00'
+- entity_type: requirement
+  entity_id: 22
+  change: status draft -> approved
+  at: '2026-11-25T08:54:02+00:00'
+- entity_type: requirement
+  entity_id: 22
+  change: status approved -> in_progress
+  at: '2026-11-25T08:54:02+00:00'
+- entity_type: feature
+  entity_id: 12
+  change: status planned -> in_progress
+  at: '2026-11-25T08:54:02+00:00'
+- entity_type: feature
+  entity_id: 13
+  change: status planned -> in_progress
+  at: '2026-11-25T08:54:02+00:00'
+- entity_type: requirement
+  entity_id: 17
+  change: status draft -> approved
+  at: '2026-11-25T08:54:02+00:00'
+- entity_type: requirement
+  entity_id: 17
+  change: status approved -> in_progress
+  at: '2026-11-25T08:54:02+00:00'
+- entity_type: requirement
+  entity_id: 18
+  change: status draft -> approved
+  at: '2026-11-25T08:54:02+00:00'
+- entity_type: requirement
+  entity_id: 18
+  change: status approved -> in_progress
+  at: '2026-11-25T08:54:02+00:00'
+- entity_type: requirement
+  entity_id: 20
+  change: status draft -> approved
+  at: '2026-11-25T08:54:02+00:00'
+- entity_type: requirement
+  entity_id: 20
+  change: status approved -> in_progress
+  at: '2026-11-25T08:54:02+00:00'
+- entity_type: feature
+  entity_id: 11
+  change: status planned -> in_progress
+  at: '2026-11-25T08:54:02+00:00'
+- entity_type: spec
+  entity_id: 1
+  change: status draft -> approved
+  at: '2026-11-25T08:54:02+00:00'
+- entity_type: spec
+  entity_id: 1
+  change: status approved -> implemented
+  at: '2026-11-25T08:54:02+00:00'
+- entity_type: spec
+  entity_id: 2
+  change: status draft -> approved
+  at: '2026-11-25T08:54:02+00:00'
+- entity_type: spec
+  entity_id: 2
+  change: status approved -> implemented
+  at: '2026-11-25T08:54:02+00:00'
+- entity_type: spec
+  entity_id: 3
+  change: status draft -> approved
+  at: '2026-11-25T08:54:02+00:00'
+- entity_type: spec
+  entity_id: 3
+  change: status approved -> implemented
+  at: '2026-11-25T08:54:02+00:00'
+- entity_type: spec
+  entity_id: 4
+  change: status draft -> approved
+  at: '2026-11-25T08:54:02+00:00'
+- entity_type: spec
+  entity_id: 4
+  change: status approved -> implemented
+  at: '2026-11-25T08:54:02+00:00'
+- entity_type: spec
+  entity_id: 5
+  change: status draft -> approved
+  at: '2026-11-25T08:54:02+00:00'
+- entity_type: spec
+  entity_id: 5
+  change: status approved -> implemented
+  at: '2026-11-25T08:54:02+00:00'
+- entity_type: requirement
+  entity_id: 23
+  change: linked F13
+  at: '2026-11-25T09:04:16+00:00'
+- entity_type: feature
+  entity_id: 13
+  change: linked R23
+  at: '2026-11-25T09:04:16+00:00'
+- entity_type: requirement
+  entity_id: 23
+  change: linked S2
+  at: '2026-11-25T09:04:16+00:00'
+- entity_type: spec
+  entity_id: 2
+  change: linked R23
+  at: '2026-11-25T09:04:16+00:00'
+- entity_type: requirement
+  entity_id: 23
+  change: status draft -> approved
+  at: '2026-11-25T09:04:16+00:00'
+- entity_type: requirement
+  entity_id: 23
+  change: status approved -> in_progress
+  at: '2026-11-25T09:04:16+00:00'
+- entity_type: requirement
+  entity_id: 24
+  change: linked F14
+  at: '2026-11-25T09:07:19+00:00'
+- entity_type: feature
+  entity_id: 14
+  change: linked R24
+  at: '2026-11-25T09:07:19+00:00'
+- entity_type: requirement
+  entity_id: 24
+  change: linked S4
+  at: '2026-11-25T09:07:19+00:00'
+- entity_type: spec
+  entity_id: 4
+  change: linked R24
+  at: '2026-11-25T09:07:19+00:00'
+- entity_type: requirement
+  entity_id: 24
+  change: status draft -> approved
+  at: '2026-11-25T09:07:19+00:00'
+- entity_type: requirement
+  entity_id: 24
+  change: status approved -> in_progress
+  at: '2026-11-25T09:07:19+00:00'
+- entity_type: feature
+  entity_id: 14
+  change: status planned -> in_progress
+  at: '2026-11-25T09:07:19+00:00'
+- entity_type: doc
+  entity_id: 6
+  change: linked R19
+  at: '2026-11-25T09:07:43+00:00'
+- entity_type: requirement
+  entity_id: 19
+  change: linked DOC6
+  at: '2026-11-25T09:07:43+00:00'
+- entity_type: doc
+  entity_id: 6
+  change: linked R20
+  at: '2026-11-25T09:07:45+00:00'
+- entity_type: requirement
+  entity_id: 20
+  change: linked DOC6
+  at: '2026-11-25T09:07:45+00:00'
+- entity_type: doc
+  entity_id: 6
+  change: linked R21
+  at: '2026-11-25T09:07:47+00:00'
+- entity_type: requirement
+  entity_id: 21
+  change: linked DOC6
+  at: '2026-11-25T09:07:47+00:00'
+- entity_type: doc
+  entity_id: 6
+  change: linked R22
+  at: '2026-11-25T09:07:49+00:00'
+- entity_type: requirement
+  entity_id: 22
+  change: linked DOC6
+  at: '2026-11-25T09:07:49+00:00'
+- entity_type: doc
+  entity_id: 6
+  change: linked R23
+  at: '2026-11-25T09:07:50+00:00'
+- entity_type: requirement
+  entity_id: 23
+  change: linked DOC6
+  at: '2026-11-25T09:07:50+00:00'
+- entity_type: doc
+  entity_id: 6
+  change: linked R24
+  at: '2026-11-25T09:07:52+00:00'
+- entity_type: requirement
+  entity_id: 24
+  change: linked DOC6
+  at: '2026-11-25T09:07:52+00:00'
+- entity_type: criterion
+  entity_id: 39
+  change: status not_run -> passed
+  at: '2026-11-25T09:57:58+00:00'
+- entity_type: criterion
+  entity_id: 40
+  change: status not_run -> passed
+  at: '2026-11-25T09:58:01+00:00'
+- entity_type: criterion
+  entity_id: 41
+  change: status not_run -> passed
+  at: '2026-11-25T09:58:03+00:00'
+- entity_type: requirement
+  entity_id: 21
+  change: status in_progress -> done
+  at: '2026-11-25T09:58:07+00:00'
+- entity_type: requirement
+  entity_id: 22
+  change: status in_progress -> done
+  at: '2026-11-25T09:58:09+00:00'
+- entity_type: requirement
+  entity_id: 23
+  change: status in_progress -> done
+  at: '2026-11-25T09:58:11+00:00'
+- entity_type: feature
+  entity_id: 12
+  change: status in_progress -> shipped
+  at: '2026-11-25T09:58:13+00:00'
+- entity_type: feature
+  entity_id: 13
+  change: status in_progress -> shipped
+  at: '2026-11-25T09:58:15+00:00'
+- entity_type: doc
+  entity_id: 6
+  change: body changed
+  at: '2026-11-25T09:58:18+00:00'
+- entity_type: criterion
+  entity_id: 42
+  change: status not_run -> passed
+  at: '2026-11-25T10:19:55+00:00'
+- entity_type: requirement
+  entity_id: 24
+  change: status in_progress -> done
+  at: '2026-11-25T10:19:59+00:00'
+- entity_type: feature
+  entity_id: 14
+  change: status in_progress -> shipped
+  at: '2026-11-25T10:20:01+00:00'
+- entity_type: doc
+  entity_id: 6
+  change: body changed
+  at: '2026-11-25T10:20:02+00:00'
+- entity_type: spec
+  entity_id: 6
+  change: status draft -> approved
+  at: '2026-11-25T10:28:42+00:00'
+- entity_type: spec
+  entity_id: 6
+  change: status approved -> implemented
+  at: '2026-11-25T10:28:44+00:00'
+- entity_type: requirement
+  entity_id: 25
+  change: linked F11
+  at: '2026-11-25T10:50:29+00:00'
+- entity_type: feature
+  entity_id: 11
+  change: linked R25
+  at: '2026-11-25T10:50:29+00:00'
+- entity_type: doc
+  entity_id: 6
+  change: linked R25
+  at: '2026-11-25T10:50:30+00:00'
+- entity_type: requirement
+  entity_id: 25
+  change: linked DOC6
+  at: '2026-11-25T10:50:30+00:00'
+- entity_type: requirement
+  entity_id: 25
+  change: status draft -> approved
+  at: '2026-11-25T10:50:46+00:00'
+- entity_type: spec
+  entity_id: 7
+  change: linked R25
+  at: '2026-11-25T11:21:19+00:00'
+- entity_type: requirement
+  entity_id: 25
+  change: linked S7
+  at: '2026-11-25T11:21:19+00:00'
+- entity_type: spec
+  entity_id: 7
+  change: status draft -> approved
+  at: '2026-11-25T11:21:21+00:00'
+- entity_type: criterion
+  entity_id: 26
+  change: status not_run -> passed
+  at: '2026-11-25T11:21:23+00:00'
+- entity_type: criterion
+  entity_id: 27
+  change: status not_run -> passed
+  at: '2026-11-25T11:21:25+00:00'
+- entity_type: criterion
+  entity_id: 28
+  change: status not_run -> passed
+  at: '2026-11-25T11:21:27+00:00'
+- entity_type: criterion
+  entity_id: 29
+  change: status not_run -> passed
+  at: '2026-11-25T11:21:28+00:00'
+- entity_type: criterion
+  entity_id: 30
+  change: status not_run -> passed
+  at: '2026-11-25T11:21:30+00:00'
+- entity_type: criterion
+  entity_id: 31
+  change: status not_run -> passed
+  at: '2026-11-25T11:21:32+00:00'
+- entity_type: criterion
+  entity_id: 32
+  change: status not_run -> passed
+  at: '2026-11-25T11:21:33+00:00'
+- entity_type: criterion
+  entity_id: 33
+  change: status not_run -> passed
+  at: '2026-11-25T11:21:35+00:00'
+- entity_type: criterion
+  entity_id: 35
+  change: status not_run -> passed
+  at: '2026-11-25T11:21:37+00:00'
+- entity_type: criterion
+  entity_id: 36
+  change: status not_run -> passed
+  at: '2026-11-25T11:21:39+00:00'
+- entity_type: criterion
+  entity_id: 37
+  change: status not_run -> passed
+  at: '2026-11-25T11:21:40+00:00'
+- entity_type: criterion
+  entity_id: 38
+  change: status not_run -> passed
+  at: '2026-11-25T11:21:42+00:00'
+- entity_type: criterion
+  entity_id: 43
+  change: status not_run -> passed
+  at: '2026-11-25T11:21:44+00:00'
+- entity_type: criterion
+  entity_id: 44
+  change: status not_run -> passed
+  at: '2026-11-25T11:21:46+00:00'
+- entity_type: spec
+  entity_id: 7
+  change: status approved -> implemented
+  at: '2026-11-25T11:21:51+00:00'
+- entity_type: requirement
+  entity_id: 17
+  change: status in_progress -> done
+  at: '2026-11-25T11:21:52+00:00'
+- entity_type: requirement
+  entity_id: 18
+  change: status in_progress -> done
+  at: '2026-11-25T11:21:54+00:00'
+- entity_type: requirement
+  entity_id: 20
+  change: status in_progress -> done
+  at: '2026-11-25T11:21:56+00:00'
+- entity_type: requirement
+  entity_id: 25
+  change: status approved -> in_progress
+  at: '2026-11-25T11:21:58+00:00'
+- entity_type: requirement
+  entity_id: 25
+  change: status in_progress -> done
+  at: '2026-11-25T11:22:00+00:00'
+- entity_type: feature
+  entity_id: 11
+  change: status in_progress -> shipped
+  at: '2026-11-25T11:22:02+00:00'
+- entity_type: doc
+  entity_id: 6
+  change: body changed
+  at: '2026-11-25T11:22:31+00:00'
+- entity_type: doc
+  entity_id: 6
+  change: linked R17
+  at: '2026-11-25T11:22:33+00:00'
+- entity_type: requirement
+  entity_id: 17
+  change: linked DOC6
+  at: '2026-11-25T11:22:33+00:00'
+- entity_type: doc
+  entity_id: 6
+  change: linked R18
+  at: '2026-11-25T11:22:35+00:00'
+- entity_type: requirement
+  entity_id: 18
+  change: linked DOC6
+  at: '2026-11-25T11:22:35+00:00'
+- entity_type: doc
+  entity_id: 8
+  change: body changed
+  reason: owner rulings 2026-11-30 round 2 (D1 D2 D3 D8 D11)
+  at: '2026-11-30T03:54:19+00:00'
+- entity_type: doc
+  entity_id: 8
+  change: body changed
+  reason: 'owner direction 2026-11-30 round 3: fixed AGENTS.md block (D13)'
+  at: '2026-11-30T04:07:55+00:00'
+- entity_type: doc
+  entity_id: 8
+  change: body changed
+  reason: 'owner ruling 2026-11-30 round 4: init provides the AGENTS.md block (D13)'
+  at: '2026-11-30T04:10:42+00:00'
+- entity_type: doc
+  entity_id: 8
+  change: body changed
+  reason: 'clarify requirement 13: no PRODUCT database; read-only SQLite stays for kanban and the legacy store during migration'
+  at: '2026-11-30T04:14:48+00:00'
+- entity_type: doc
+  entity_id: 8
+  change: body changed
+  reason: 'owner direction round 5: standalone Go CLI (D14, pending)'
+  at: '2026-11-30T04:46:39+00:00'
+- entity_type: doc
+  entity_id: 8
+  change: body changed
+  reason: 'owner rulings round 6: go-david CLI core, plugin UI only, scaffold-only creation, states stored in strict YAML (D14, D15)'
+  at: '2026-11-30T05:00:33+00:00'
