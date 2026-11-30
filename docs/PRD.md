@@ -2,104 +2,97 @@
 id: DOC9
 title: "hermes-product PRD"
 kind: prd
-summary: "The product requirements document for hermes-product. Body is the interim v0.1 text, kept verbatim until HP-45 rewrites it for v1.0.0."
+summary: "The v1.0.0 narrative: david is the backend that owns the model and the files; this plugin is a viewer and a bridge over david's JSON and owns no product truth."
 state: current
 links: []
 superseded_by: ""
 body: ""
 ---
 
-# PRD: hermes-product
+# PRD: hermes-product (v1.0.0)
 
-Version 0.1 (draft), 2026-11-23. Status: draft.
+## 1. Why this product exists now {#why}
 
-## 1. Summary {#summary}
+The store-first model was tested against real work and failed in ways that measurement made hard to argue with. Given only a repository, an agent located the product documents in 2 of 4 fresh runs; pointing it at the tools lifted that to 4 of 4, but cost 44% more tool calls and 1.8× the time for no gain in accuracy, and the kill rule said stop growing the agent surface. Bringing one ordinary repository into the store took roughly 300 CLI process starts and about twelve minutes, plus three helper scripts and one raw database write — almost all of it start-up, not work. Because a document was both a repo file and a store row, editing one without re-setting the other drifted; the absolute-path link ruling existed only to paper over bodies hosted outside the repo, and made those links checkout-specific. A store row carried one status across every branch, so a requirement change never appeared in a pull request, and history lived in a table alongside dozens of backup files.
 
-`hermes product` is a Hermes plugin that keeps a project's product knowledge (PRD, requirements,
-features, specs, acceptance criteria, supporting documents) in a small SQLite store that LLM agents
-read and write through compact tools. Humans read it in a desktop page and in a plain-text export.
-The code repository keeps only code, a README and configuration.
+david is the answer to those findings. The model is a set of files in the repository, strict YAML per item with state written in place, and one Go CLI that validates, checks and reads them. The store, the write-planning verbs and the second copy are gone. What follows is not the story of a database behind a plugin; it is the story of a plugin that sits in front of david.
 
-## 2. Problem {#problem}
+## 2. What this product is {#what}
 
-- Product knowledge is scattered across markdown files in the code repo: plans, progress logs,
-  delivery indexes, per-task briefs. They duplicate each other and drift; a feature can be marked
-  "off" in one file and "on" in the config.
-- An agent starting work has to grep many files to learn what exists, what is planned, what blocks
-  what, and what "done" means. That costs tokens and gives inconsistent answers.
-- Kanban cards track execution but not the *why*: no link from a card up to a requirement, or from a
-  feature down to proof that it works.
-- Status typed by hand disagrees with reality. Nothing derives "done" from evidence.
+This plugin is a viewer and a bridge, not a backend. It calls `david status`, `david list`, `david show`, `david trace`, `david next` and `david check` with `--json`, and renders the answers in the desktop deck: navigation across kinds, cards grouped by state, the feature graph, the docs deck with its filters and badges. It maps david item ids onto kanban cards so a card leads to the entry behind it. Every fact on the page comes from david's answer at read time; the plugin caches nothing as truth and writes nothing back. Its two jobs are to make david's model legible on a page and to carry a card reference into david's view of an item.
 
-## 3. Users {#users}
+## 3. What it refuses to own {#boundary}
 
-| Role | Needs |
-|---|---|
-| Product owner (human) | Write and approve the PRD and requirements; see what is done and what is blocked; review in one place. |
-| Coding agent (LLM) | Orient in two or three tool calls; know exactly what to build and how it is verified; record progress without inventing structure. |
-| Reviewer (human or LLM) | Trace a change back to a requirement and forward to its evidence. |
+This is the boundary that keeps the pivot from being quietly reversed. For each thing the plugin will not build, a david verb already does it:
 
-## 4. Goals {#goals}
+| Refusal | What would go wrong here | david owns it instead |
+|---|---|---|
+| No schema of its own | A second definition of a valid item would drift from the real one. | `david validate` checks each item file against the schemas shipped in `.david/schema/`. |
+| No `lint` | A second set of rules would disagree with the first. | `david check`, aliased as `lint` and `verify`, reports references, ids, cycles, gates and evidence. |
+| No `apply` | A plan-then-apply path is a second writer of the model. | `david set` is the only state writer and gates the move; `david new` scaffolds items. |
+| No `sync --apply` | Card movement must never write state on its own. | `david sync` prints proposals and writes nothing; `david set` writes the accepted one. |
+| No body storage | A stored copy of the prose is the drift this migration removes. | Text stays in the item files; `david show --body` returns it, bounded by `--section` and `--max-chars`. |
+| No second state column | A UI-held status would contradict the file. | State lives in each item's strict YAML; `david set` writes it and `david check` decides derived states. |
 
-1. One source of truth for product structure, status and links; markdown narrative stays in the PRD
-   and supporting documents ([R1], [R2], [R10]).
-2. Status is derived from evidence wherever possible; invalid states are rejected by the tool ([R4], [R8]).
-3. Agents get compact, token-cheap answers by default ([R5], [R6], [R7]).
-4. The whole project exports to plain text that diffs cleanly in git ([R13]).
-5. Code repositories need no product documents ([R14], [R15]).
+A control that would perform any of these is out of scope by construction: the page shows the command that changes a thing, it does not run a write on the user's behalf.
 
-## 5. Non-goals {#non-goals}
+## 4. Requirements {#requirements}
 
-- Not a task tracker: execution stays on a kanban board, linked from here ([R12]).
-- Not a project-management suite: no estimates, assignees, approvals, sprints or dates in the model.
-- Not a wiki: long reference material is allowed as supporting documents, but status never lives in them.
-- Not multi-user or hosted in v1: one local store per machine.
+The 25 requirements below are the delivered corpus ported into individual item files. The middle column is a reading aid, not the requirement — the file is.
 
-## 6. Scope by phase {#scope}
+| R# | In one line | Item file |
+|---|---|---|
+| R1 | A project is the scope for identifiers, links and queries. | [R1-one-store-many-projects.yaml](requirements/R1-one-store-many-projects.yaml) |
+| R2 | Entries are created and revised through commands that check the payload first. | [R2-create-and-edit-entities.yaml](requirements/R2-create-and-edit-entities.yaml) |
+| R3 | Links connect entries freely but never point at unknown or retired ids. | [R3-link-entities.yaml](requirements/R3-link-entities.yaml) |
+| R4 | A state move is refused until its exit condition holds, with the gap named. | [R4-enforced-status-rules.yaml](requirements/R4-enforced-status-rules.yaml) |
+| R5 | One line per item is the default; detail comes only on request. | [R5-compact-output.yaml](requirements/R5-compact-output.yaml) |
+| R6 | One item names everything connected to it across layers and cards. | [R6-trace.yaml](requirements/R6-trace.yaml) |
+| R7 | The next work is ranked by priority and dependency, with blocked items left out. | [R7-next-work.yaml](requirements/R7-next-work.yaml) |
+| R8 | Gaps in traceability are reported with a severity, and errors fail the command. | [R8-lint.yaml](requirements/R8-lint.yaml) |
+| R9 | Feature dependencies stay acyclic, allow optional edges and reveal the critical path. | [R9-feature-graph.yaml](requirements/R9-feature-graph.yaml) |
+| R10 | Reference documents attach to any entry, summarized by default and read in slices. | [R10-supporting-documents.yaml](requirements/R10-supporting-documents.yaml) |
+| R11 | Bracketed ids in the PRD and supporting docs are indexed and broken ones flagged. | [R11-prd-references.yaml](requirements/R11-prd-references.yaml) |
+| R12 | Cards attach to entries and nudge execution status one-way, never to verified. | [R12-external-links.yaml](requirements/R12-external-links.yaml) |
+| R13 | A project round-trips through plain text without loss. | [R13-text-export-and-import.yaml](requirements/R13-text-export-and-import.yaml) |
+| R14 | Tool guidance appears inside a project and nowhere else. | [R14-agent-guidance.yaml](requirements/R14-agent-guidance.yaml) |
+| R15 | Entries may name code paths, and unaccounted code and documents are reported. | [R15-code-references.yaml](requirements/R15-code-references.yaml) |
+| R16 | The plugin's own docs follow the model's markdown shape for a mechanical import. | [R16-documents-first.yaml](requirements/R16-documents-first.yaml) |
+| R17 | One page reaches every view, with project switching and a rendered PRD landing. | [R17-desktop-navigation.yaml](requirements/R17-desktop-navigation.yaml) |
+| R18 | Entry kinds appear as state-filterable cards; features offer a graph toggle. | [R18-card-views-by-state.yaml](requirements/R18-card-views-by-state.yaml) |
+| R19 | Two more document kinds join the enum and show up in the unknown-kind refusal. | [R19-document-kinds-for-release-notes-and-run-logs.yaml](requirements/R19-document-kinds-for-release-notes-and-run-logs.yaml) |
+| R20 | The Docs deck gets a kind filter after the state tabs, defaulting to All. | [R20-docs-deck-kind-filter.yaml](requirements/R20-docs-deck-kind-filter.yaml) |
+| R21 | Items record whether they came from the owner, a derivation or an import. | [R21-provenance-of-requirements-features-and-specs.yaml](requirements/R21-provenance-of-requirements-features-and-specs.yaml) |
+| R22 | A ready or running card that cites no entry is flagged. | [R22-lint-a-ready-card-that-cites-nothing.yaml](requirements/R22-lint-a-ready-card-that-cites-nothing.yaml) |
+| R23 | A card finished without first passing through review is flagged. | [R23-lint-a-card-completed-without-review.yaml](requirements/R23-lint-a-card-completed-without-review.yaml) |
+| R24 | Listing by phase narrows requirements and features to one release label. | [R24-list-a-release-s-scope-by-phase.yaml](requirements/R24-list-a-release-s-scope-by-phase.yaml) |
+| R25 | Every document card carries a kind badge in the shared pill, a colour per kind. | [R25-document-kind-badge-on-every-document-card.yaml](requirements/R25-document-kind-badge-on-every-document-card.yaml) |
 
-| Phase | Contents |
-|---|---|
-| `docs` (now) | This repository as markdown, following the model by hand ([R16]). |
-| `mvp` | Store, entities, links, validation, trace, next, lint, supporting documents, text export/import, agent guidance ([R1] to [R11], [R13], [R14]). |
-| `v1.1` | External links to kanban with one-way status mapping ([R12]); desktop page: projects, PRD viewer, card views by state, feature graph ([R17], [R18]). |
-| `growth` | Code references and coverage check ([R15]). |
+Each row resolves to a real item file; `david check` is the proof that none of them is a dangling reference.
 
-## 7. Principles {#principles}
+## 5. The workflow loop {#workflow}
 
-1. Links are the value; every other field is optional metadata.
-2. Few fields, few states: an extra field is something an LLM will leave empty or fill with invented content.
-3. Rules live in code, not in the prompt.
-4. Compact by default, detail on request.
-5. The PRD and supporting documents hold narrative; the store holds structure, status and links.
-6. A finished task is evidence, not proof: "verified" comes only from acceptance criteria.
+Three moments, and the plugin's role at each:
 
-## 8. Success measures {#success}
+- **Once, when a repository joins david.** `david init` writes the workspace config, the schemas and the managed AGENTS.md block, with the owner's approval attached to that run. The plugin initialises nothing: it discovers an existing workspace by its config and remembers the path so the page can open it. It adds a way in, not another workspace.
+- **Per version.** A release is a phase label on items, not a copy of them. `david list --phase` shows what is in the release and `david check --rev` says whether evidence still resolves there. The UI renders that answer as a deck and keeps the phase filter visible; it does not tag, freeze or duplicate items for the release.
+- **Per task.** `david next` picks one action, `david show` and `david trace` supply the item and its neighbours, and the worker edits the files its card names. The UI surfaces the next action and the connected tree and links the card to the item id; it neither picks the work nor records progress. When a card closes, `david sync` proposes state moves and `david set` writes the accepted one after the gate; the page displays the proposal but never applies it.
 
-- An agent in a fresh session answers "what depends on X and is it done?" correctly in at most three tool calls.
-- Zero status-tracker or delivery-index files in a code repository using the plugin.
-- `lint` reports no errors on a project before a release.
-- Export then import reproduces the store byte-for-byte in its text form.
+## 6. Success measures we can actually run {#success}
 
-## 9. Risks {#risks}
+- **Adoption cost.** Bring an existing repository into david and record wall clock and process starts. The store-first baseline is about 300 starts and twelve minutes for one repository; the measure is a rerun on a copy, not a promise made in advance.
+- **Agent discovery.** Re-run the HP-11 protocol: fresh sessions given only the repository and a task, scored on whether they read the right requirement before editing. Baseline 2 of 4 unhinted and 4 of 4 when pointed at the tools; target 4 of 4 with no hint, with call cost reported next to accuracy so a correct answer bought with more calls is not counted as a win.
+- **One fact, one place.** Count sentences that appear in this document and also verbatim in a requirement's `statement:` or a criterion's `text:`. The target is zero, and the comparison is rerun whenever this file changes.
 
-| Risk | Mitigation |
-|---|---|
-| Agents ignore the tools unless pointed at them | Registered skill, conditional prompt section, and a fixed contract line on every task ([R14], [DOC1]). |
-| Backfilling an existing project means inventing requirements | Import features and specs first; flag imported items `legacy` so lint warns instead of erroring ([S6]). |
-| Store lives only on one machine | Scheduled text export committed to a git repository ([R13]). |
-| Over-modelling | Fields removed in v0.2 stay removed until a real query needs them ([S1]). |
+## 7. Non-goals {#non-goals}
 
-## 10. Open decisions {#open}
+- Rebuilding any david verb inside the plugin. If the page needs a capability david lacks, it belongs in david.
+- A second store: no product database, no cache held as truth and no export or import step keeping a copy elsewhere.
+- Cross-repository product references: an item names files in its own workspace only, and a sibling project is not addressable from here in v1.0.0.
 
-- Criterion numbering: global `A#` (chosen for now) or per requirement (`R3.1`).
-- Whether `feature_spec` is stored or always inferred through shared requirements (stored for now).
-- Kanban column-to-status mapping defaults ([S5]).
-- Where the git copy of the text export lives for a given project.
+## 8. Known limitations at v1.0.0 {#limitations}
 
-Decisions carried over from hermes-feature-graph (superseded 2026-11-23; its tag v0.3.0 is kept, its store and parked cards are archived, the `gmd` graph was migrated by `migrate_fg.py`):
-
-- Rot prevention: no CI gate or hook in the plugin. `lint` (and `lint --coverage`) runs at the card-close step; a repository may call `hermes product lint` from pre-commit. An automated sync engine stays future work, only if manual links plus `lint` prove insufficient.
-- Multi-repo: one project per repository root. A cross-repository capability is a note on an entry naming the sibling project. Revisit when a second real project needs a reference.
-- Spec lock: not built. Agents read the store and seldom write it (FG-R1 test; the HP-11 pilot found the same for reading without a hint); lock guards, change logs and agent write tools are reopened only on a real incident of definition drift.
-- Where things live: an entry holds title, statement and notes (blockers, a design-note path); repository documents hold contracts, runbooks, evidence and unbuilt design notes, linked as DOC entries; kanban cards hold briefs, reports and reviews. Status never lives in documents.
-- Agent guidance: a registered skill, a conditional prompt section (only inside a project root) and the `Product: <slug>` line in the worker contract. Unhinted discovery was 2 of 4 runs, hinted 4 of 4 (HP-11 pilot).
+- david's PRD is a singleton. It carries an id in front matter for schema reasons but is not registered as an addressable item — asking `david show` for that id returns `unresolved_ref` — so no requirement, card or review can cite the PRD by id.
+- Fourteen criteria of the desktop requirements (R17, R18, R20 and R25) are `waived` rather than machine-passed on the owner's 2026-11-25 acceptance, recorded in `docs/reviews/REV1-owner-acceptance-desktop-page.md`. Those requirements stay done; a later release wanting machine proof adds the assertions and flips them.
+- The managed AGENTS.md block has not been written yet. `david check` reports `agents_block_missing` until the owner runs `david init`; the plugin does not write it.
+- The desktop page still reads the old store. Its re-pointing to david's JSON has its own card and has not landed, so until then section 2 describes the target rather than the shipped behaviour.
