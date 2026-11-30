@@ -1,3 +1,15 @@
+---
+id: S1
+title: "Data model"
+summary: "Version 0.3. Supersedes the 0.2 draft of the traceability data specification; section \"Changes\" lists why."
+state: implemented
+requirements: ["R1", "R2", "R3", "R9", "R10", "R15", "R19", "R21"]
+needs: []
+paths: []
+blocked: false
+body: ""
+---
+
 # S1 Data model
 
 `draft | requirements R1,R2,R3,R9,R10,R15 | features F1,F2,F3,F5,F9`

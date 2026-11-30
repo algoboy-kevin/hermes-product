@@ -1,3 +1,14 @@
+---
+id: DOC9
+title: "hermes-product PRD"
+kind: prd
+summary: "The product requirements document for hermes-product. Body is the interim v0.1 text, kept verbatim until HP-45 rewrites it for v1.0.0."
+state: current
+links: []
+superseded_by: ""
+body: ""
+---
+
 # PRD: hermes-product
 
 Version 0.1 (draft), 2026-11-23. Status: draft.

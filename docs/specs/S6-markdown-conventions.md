@@ -1,3 +1,15 @@
+---
+id: S6
+title: "Markdown conventions (documents-first phase)"
+summary: "How this repository stands in for the store until the plugin exists, so import is mechanical."
+state: implemented
+requirements: ["R16"]
+needs: []
+paths: []
+blocked: false
+body: ""
+---
+
 # S6 Markdown conventions (documents-first phase)
 
 `draft | requirements R16 | features F10`

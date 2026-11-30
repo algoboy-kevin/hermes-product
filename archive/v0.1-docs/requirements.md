@@ -1,3 +1,6 @@
+> **Archived v0.1 aggregate. Do not edit.** Replaced in v1.0.0 by docs/requirements/R<n>-*.yaml; the item files under `docs/` are the truth.
+> Kept only for history; nothing here is managed by david.
+
 # Requirements
 
 Format and rules: [S1](specs/S1-data-model.md), [S2](specs/S2-status-and-lint.md). Markdown stand-in for the R# table; criteria are in [acceptance.md](acceptance.md).

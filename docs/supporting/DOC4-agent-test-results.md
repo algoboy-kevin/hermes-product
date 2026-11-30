@@ -1,6 +1,12 @@
-# DOC4 Agent test results (HP-11 pilot)
-
-`kind: research | status: current | links: R6, R7, R14, F4, F8, A23`
+---
+id: DOC4
+title: "Agent test results (HP-11 pilot)"
+kind: research
+summary: "Pilot of whether `trace`, `next` and the shipped guidance help an agent answer product questions: accuracy equal to files-only, 44% more tool calls, kill rule triggered; the useful findings are the stale records and the missing PRD-goal hop."
+state: current
+links: []
+body: ""
+---
 
 **Summary.** Pilot of whether `trace`, `next` and the shipped guidance help an agent answer product questions: accuracy equal to files-only, 44% more tool calls, kill rule triggered; the useful findings are the stale records and the missing PRD-goal hop.
 

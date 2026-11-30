@@ -1,3 +1,6 @@
+> **Archived v0.1 aggregate. Do not edit.** Replaced in v1.0.0 by per-item criteria live in docs/requirements/R<n>-*.yaml (criteria inside each requirement); the item files under `docs/` are the truth.
+> Kept only for history; nothing here is managed by david.
+
 # Acceptance criteria
 
 All `not_run`. Evidence level (`none|unit|integration|staging|production`) is recorded once a check has run. A requirement is `done` only when all its criteria are `passed` or `waived` ([S2](specs/S2-status-and-lint.md)).
