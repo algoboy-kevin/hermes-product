@@ -23,7 +23,7 @@
  * renders correctly in the desktop app.
  */
 
-import { createElement as h, useEffect, useMemo, useState } from "react"
+import { createElement as h, useEffect, useMemo, useRef, useState } from "react"
 import {
   Button,
   Codicon,
@@ -348,6 +348,58 @@ function errorMessage(error) {
   return String(error)
 }
 
+/** The API's `fix` hint (e.g. "cd /repo && david init"), verbatim when present. */
+function errorFix(error) {
+  return error && error.body && typeof error.body === "object" && error.body.fix
+    ? String(error.body.fix)
+    : ""
+}
+
+/**
+ * Normalise the third input of the add-workspace form. `file://` is a local-path
+ * alias; http(s) is refused because cloning would write to disk. The backend
+ * still decides whether the resulting path is readable and has a .david config.
+ */
+function normalizeWorkspacePath(raw) {
+  const typed = String(raw == null ? "" : raw).trim()
+  if (!typed) {
+    return { code: "missing_path", error: "Enter the path of a repository with .david/config.yaml." }
+  }
+  if (/^https?:\/\//i.test(typed)) {
+    return {
+      code: "http_url",
+      error: "http(s) URLs are not supported — cloning would write to disk. Enter a local folder path or a file:// URL."
+    }
+  }
+  let path = typed
+  if (/^file:\/\//i.test(typed)) {
+    path = typed.replace(/^file:\/\/(?:localhost)?/i, "")
+    try { path = decodeURIComponent(path) } catch (_) { /* keep the encoded form */ }
+  }
+  if (!/^(\/|~|[A-Za-z]:[\\/])/.test(path)) {
+    return {
+      code: "relative_path",
+      error: "Enter an absolute local path (starting with / or ~) or a file:// URL."
+    }
+  }
+  return { path }
+}
+
+/** Validate all three UI pointers without any I/O (no GET, no write). */
+function validateWorkspace({ id, name, path, projects }) {
+  const slug = String(id == null ? "" : id).trim()
+  const label = String(name == null ? "" : name).trim()
+  if (!slug) return { code: "missing_id", error: "Enter an id for this workspace." }
+  const duplicate = (projects || []).some((project) =>
+    String((project && project.slug) || "").toLowerCase() === slug.toLowerCase())
+  if (duplicate) {
+    return { code: "duplicate_id", error: "That id is already listed. Choose a different id." }
+  }
+  if (!label) return { code: "missing_name", error: "Enter a display name for this workspace." }
+  const checked = normalizeWorkspacePath(path)
+  return checked.error ? checked : { id: slug, name: label, path: checked.path }
+}
+
 // Layout geometry: fixed rectangles on a left-to-right layer grid (A32 graph).
 const NODE_W = 190
 const NODE_H = 44
@@ -486,6 +538,7 @@ export const core = {
   showModeToggle,
   errorCode,
   errorMessage,
+  errorFix,
   bodySizeLabel,
   bodyPath,
   NO_WORKSPACE,
@@ -493,6 +546,8 @@ export const core = {
   projectsPath,
   openWorkspacePath,
   workspaceRow,
+  normalizeWorkspacePath,
+  validateWorkspace,
   layoutGraph,
   NODE_W,
   NODE_H
@@ -677,22 +732,22 @@ function KindFilter({ kinds, counts, selected, onToggle, onAll }) {
 }
 
 /** The workspace switcher, projected into the page header band (A27). */
-function ProjectSwitcher({ projects, slug, onPick }) {
+function ProjectSwitcher({ projects, slug, onPick, onAdd }) {
   const current = (projects || []).find((project) => project.slug === slug)
   return h(Contribute, { area: WORKSPACE_PAGE_HEADER_AREA, id: "product:project-switcher" },
     h(DropdownMenu, null,
       h(DropdownMenuTrigger, { asChild: true },
-        h(Button, {
-          size: "xs",
-          variant: "ghost",
-          className: "gap-1.5 text-xs",
-          "data-testid": "project-switcher"
-        },
-          h(Codicon, { name: "checklist", size: "0.85rem" }),
-          h("span", { className: "font-semibold" }, "Workspace"),
-          h("span", { className: "text-muted-foreground" },
-            current ? current.name : projects.length ? projects.length + " workspaces" : "none"),
-          h(Codicon, { name: "chevron-down", size: "0.8rem" }))),
+      h(Button, {
+        size: "xs",
+        variant: "ghost",
+        className: "gap-1.5 text-xs",
+        "data-testid": "project-switcher"
+      },
+        h(Codicon, { name: "checklist", size: "0.85rem" }),
+        h("span", { className: "font-semibold" }, "Workspace"),
+        h("span", { className: "text-muted-foreground" },
+          current ? current.name : projects.length ? projects.length + " workspaces" : "none"),
+        h(Codicon, { name: "chevron-down", size: "0.8rem" }))),
 
       h(DropdownMenuContent, { align: "start", className: "min-w-[16rem] p-1" },
         h("div", { className: "px-2 py-1 text-[10px] font-semibold uppercase text-(--ui-text-tertiary)" },
@@ -714,7 +769,26 @@ function ProjectSwitcher({ projects, slug, onPick }) {
               h("span", { className: "flex-1 truncate" }, project.name),
               project.active
                 ? h("span", { className: "text-[10px] text-(--ui-text-quaternary)" }, "active")
-                : null)))))
+                : null)),
+
+        // HP-56 (owner design ruling): the add action belongs in the switcher
+        // dropdown, not as another button in the header. It sits directly after
+        // the workspace list with no destructive actions below it.
+        projects.length
+          ? h(DropdownMenuSeparator, null)
+          : null,
+        projects.length
+          ? h(DropdownMenuItem, {
+            key: "add-workspace",
+            "data-testid": "add-workspace-button",
+            "aria-label": "Add workspace",
+            title: "Add a workspace by id, display name and path",
+            onClick: onAdd,
+            className: "flex items-center gap-2 cursor-pointer text-xs py-1.5"
+          },
+            h(Codicon, { name: "add", size: "0.8rem" }),
+            h("span", null, "Add workspace…"))
+          : null)))
 }
 
 /**
@@ -1262,11 +1336,11 @@ function DocModal({ detail, loading, error, onClose, loadBody }) {
  * print the exact command david owns, and offer a read-only folder box. The
  * whole picker is one GET; no control here writes a workspace.
  */
-function NoWorkspaceState({ value, onChange, onOpen, opening, error }) {
+function NoWorkspaceState({ value, onChange, onOpen, opening, error, errorCode }) {
   return h("div", {
     "data-testid": "no-workspace",
     role: "status",
-    style: { display: "flex", flexDirection: "column", gap: 12, maxWidth: 560,
+    style: { position: "relative", display: "flex", flexDirection: "column", gap: 12, maxWidth: 560,
       margin: "8px 4px", color: UI.text, fontSize: 12, lineHeight: 1.5 }
   },
     h(EmptyState, { title: NO_WORKSPACE.title, description: NO_WORKSPACE.description }),
@@ -1298,14 +1372,121 @@ function NoWorkspaceState({ value, onChange, onOpen, opening, error }) {
         disabled: opening || !String(value || "").trim(),
         onClick: onOpen
       }, opening ? "Opening…" : "Open folder")),
+    opening
+      ? h("div", {
+        "data-testid": "workspace-open-loading", role: "status",
+        style: { position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, background: "var(--ui-bg-elevated)", borderRadius: 6, color: UI.tertiary, zIndex: 2 }
+      }, h(Loader, null),
+        h("span", null, "Opening…"))
+      : null,
     error
       ? h("div", {
         "data-testid": "workspace-open-error",
+        "data-code": errorCode || "",
         role: "alert",
         style: { border: "1px solid var(--ui-warning, #d29922)", borderRadius: 6,
           padding: "8px 10px", color: "var(--ui-warning, #d29922)" }
       }, error)
       : null)
+}
+
+/**
+ * The add-workspace form (HP-56): three UI pointers and a folder icon. The SDK
+ * exposes no native folder-dialog helper, so the icon focuses the path field and
+ * says so — no hand-rolled dialog, no new dependency, no product-file writes.
+ */
+function AddWorkspaceForm({ id, name, path, onId, onName, onPath, onSubmit, onCancel,
+  opening, error, errorCode, folderHint, onFolder }) {
+  const pathRef = useRef(null)
+  return h("div", {
+    "data-testid": "add-workspace-form",
+    style: { position: "relative", display: "flex", flexDirection: "column", gap: 12, color: UI.text, fontSize: 12 }
+  },
+    h("p", { style: mutedText },
+      "These are UI pointers only — david owns the workspace and nothing here writes a file."),
+    h("label", null,
+      h("span", { className: FIELD_LABEL }, "Id"),
+      h("input", {
+        "data-testid": "workspace-id-input",
+        type: "text", value: id, placeholder: "e.g. my-repo",
+        "aria-label": "Workspace id", className: FIELD_INPUT, disabled: opening,
+        onChange: (event) => onId(event.target.value)
+      })),
+    h("label", null,
+      h("span", { className: FIELD_LABEL }, "Display name"),
+      h("input", {
+        "data-testid": "workspace-name-input",
+        type: "text", value: name, placeholder: "e.g. My repo",
+        "aria-label": "Workspace display name", className: FIELD_INPUT, disabled: opening,
+        onChange: (event) => onName(event.target.value)
+      })),
+    h("label", null,
+      h("span", { className: FIELD_LABEL }, "Path or file:// URL"),
+      h("div", { className: "flex items-center gap-1.5" },
+        h("input", {
+          ref: pathRef,
+          "data-testid": "workspace-path-input",
+          "data-focused": folderHint ? "1" : "0",
+          type: "text", value: path, placeholder: "/path/to/repository",
+          "aria-label": "Repository folder", className: FIELD_INPUT, disabled: opening,
+          onChange: (event) => onPath(event.target.value),
+          onKeyDown: (event) => { if (event.key === "Enter" && !opening) onSubmit() }
+        }),
+        h(Button, {
+          "data-testid": "workspace-folder-icon",
+          type: "button", size: "icon-xs", variant: "ghost",
+          title: "No folder picker in this build — focus the path field",
+          "aria-label": "Focus path field (no folder picker in this build)",
+          disabled: opening,
+          onClick: () => {
+            if (pathRef.current && typeof pathRef.current.focus === "function") pathRef.current.focus()
+            onFolder()
+          }
+        }, h(Codicon, { name: "folder-opened", size: "0.9rem" })))),
+    folderHint
+      ? h("p", { "data-testid": "workspace-folder-hint", style: mutedText },
+        "This build has no native folder picker — type or paste the path above.")
+      : null,
+    opening
+      ? h("div", {
+        "data-testid": "workspace-open-loading", role: "status",
+        style: { position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, background: "var(--ui-bg-elevated)", borderRadius: 6, color: UI.tertiary, zIndex: 2 }
+      }, h(Loader, null),
+        h("span", null, "Opening…"))
+      : null,
+    error
+      ? h("div", {
+        "data-testid": "workspace-open-error",
+        "data-code": errorCode || "",
+        role: "alert",
+        style: { border: "1px solid var(--ui-warning, #d29922)", borderRadius: 6,
+          padding: "8px 10px", color: "var(--ui-warning, #d29922)" }
+      }, error)
+      : null,
+    h("div", { className: "flex items-center justify-end gap-2" },
+      h(Button, {
+        "data-testid": "add-workspace-cancel", size: "sm", variant: "ghost",
+        disabled: opening, onClick: onCancel
+      }, "Cancel"),
+      h(Button, {
+        "data-testid": "workspace-open-button", size: "sm", variant: "default",
+        disabled: opening, onClick: onSubmit
+      }, opening ? "Opening…" : "Add workspace")))
+}
+
+
+/**
+ * The SDK Loader is Hermes' own loading indicator. This wrapper only changes
+ * its position: it sits in the middle of the content area, where the empty
+ * state appears, instead of as a thin bar under the header.
+ */
+function ContentLoading() {
+  return h("div", {
+    "data-testid": "content-loading",
+    role: "status",
+    style: { display: "flex", alignItems: "center", justifyContent: "center", minHeight: 260,
+      color: UI.tertiary }
+  }, h(Loader, null))
 }
 
 
@@ -1318,7 +1499,13 @@ function ProductPage({ ctx }) {
   const [bootCode, setBootCode] = useState("")
   const [openPath, setOpenPath] = useState("")
   const [openError, setOpenError] = useState("")
+  const [openErrorCode, setOpenErrorCode] = useState("")
   const [opening, setOpening] = useState(false)
+  // HP-56: the id/name inputs are session-only label overrides, never persisted.
+  const [newId, setNewId] = useState("")
+  const [newName, setNewName] = useState("")
+  const [addOpen, setAddOpen] = useState(false)
+  const [folderHint, setFolderHint] = useState(false)
   const [states, setStates] = useState(null)
   const [decks, setDecks] = useState(null)
   const [entriesLoading, setEntriesLoading] = useState(false)
@@ -1436,31 +1623,68 @@ function ProductPage({ ctx }) {
     if (ctx.storage) ctx.storage.set(STORAGE_KEY, slug)
     setNav((previous) => navReducer(previous, { type: "selectProject", slug }))
   }
-  // Open a folder: one read-only GET. The path is remembered as a UI pointer
-  // (PATH_KEY) so the page can reopen it; it is never treated as product state.
-  const openFolder = async () => {
-    const typed = String(openPath || "").trim()
-    if (!typed) {
-      setOpenError("Enter the path of a repository with .david/config.yaml.")
+  /**
+   * Open a folder: one read-only GET, shared by the empty state and the new
+   * header control. `identity` selects validation of the id/name inputs; in
+   * either case only UI pointers change — no file or config write happens.
+   */
+  const submitWorkspace = async (identity) => {
+    if (opening) return
+    const checked = identity
+      ? validateWorkspace({ id: newId, name: newName, path: openPath, projects })
+      : normalizeWorkspacePath(openPath)
+    if (checked.error) {
+      setOpenError(checked.error)
+      setOpenErrorCode(checked.code)
       return
     }
     setOpening(true)
     setOpenError("")
+    setOpenErrorCode("")
     try {
-      const row = workspaceRow(await ctx.rest(openWorkspacePath(typed)))
-      if (!row.slug) throw new Error("The backend returned no workspace for that path.")
-      if (ctx.storage) ctx.storage.set(PATH_KEY, row.root || typed)
-      setProjects((previous) => previous.some((entry) => entry.slug === row.slug)
-        ? previous : previous.concat([row]))
+      const row = workspaceRow(await ctx.rest(openWorkspacePath(checked.path)))
+      if (!row.slug) {
+        throw Object.assign(new Error("The backend returned no workspace for that path."),
+          { code: "backend_error" })
+      }
+      // id/display name are session label overrides only: david's slug/name from
+      // the response stay the product truth, and neither is persisted.
+      const shown = identity ? { ...row, slug: checked.id, name: checked.name } : row
+      if (ctx.storage) ctx.storage.set(PATH_KEY, row.root || checked.path)
+      setProjects((previous) => previous.some((entry) => entry.slug === shown.slug)
+        ? previous : previous.concat([shown]))
       setOpenPath("")
-      pickProject(row.slug)
+      if (identity) {
+        setNewId("")
+        setNewName("")
+        setFolderHint(false)
+        setAddOpen(false)
+      }
+      pickProject(shown.slug)
     } catch (failure) {
       // The typed error carries david's fix verbatim ("david init" when .david/
-      // is missing), so the folder box teaches instead of failing silently.
-      setOpenError(errorMessage(failure))
+      // is missing), so the form teaches instead of failing silently.
+      const fix = errorFix(failure)
+      setOpenError(errorMessage(failure) + (fix ? " Fix: " + fix : ""))
+      setOpenErrorCode(errorCode(failure) || "backend_error")
     } finally {
       setOpening(false)
     }
+  }
+  const openAdd = () => {
+    setOpenPath("")
+    setOpenError("")
+    setOpenErrorCode("")
+    setNewId("")
+    setNewName("")
+    setFolderHint(false)
+    setAddOpen(true)
+  }
+  const closeAdd = () => {
+    if (opening) return
+    setAddOpen(false)
+    setOpenError("")
+    setOpenErrorCode("")
   }
   const openView = (view) => setNav((previous) => navReducer(previous, { type: "selectView", view }))
   const openTab = (tab) => setNav((previous) => navReducer(previous, { type: "selectTab", tab }))
@@ -1507,17 +1731,18 @@ function ProductPage({ ctx }) {
         : h(ErrorState, { title: "The backend could not be reached", message: bootError, description: bootError })
     }
     if (!project) {
-      if (projectsLoading) return h(Loader, null)
+      if (projectsLoading) return h(ContentLoading, null)
       return h(NoWorkspaceState, {
         value: openPath,
         onChange: setOpenPath,
-        onOpen: openFolder,
+        onOpen: () => submitWorkspace(false),
         opening,
+        errorCode: openErrorCode,
         error: openError
       })
     }
     if (nav.view === "features" && nav.featureMode === "graph") {
-      if (graphLoading && !graphOne) return h(Loader, null)
+      if (graphLoading && !graphOne) return h(ContentLoading, null)
       if (graphError) {
         return h(ErrorState, { title: "The graph could not be loaded", message: graphError, description: graphError })
       }
@@ -1529,8 +1754,8 @@ function ProductPage({ ctx }) {
     if (entriesError) {
       return h(ErrorState, { title: "These entries could not be loaded", message: entriesError, description: entriesError })
     }
-    if (entriesLoading && !entryView) return h(Loader, null)
-    if (!entryView) return h(Loader, null)
+    if (entriesLoading && !entryView) return h(ContentLoading, null)
+    if (!entryView) return h(ContentLoading, null)
     if (!visible.length) {
       return h(EmptyState, {
         title: nav.tab === "all" ? "Nothing here yet" : "Nothing in " + stateLabel(nav.tab),
@@ -1550,7 +1775,7 @@ function ProductPage({ ctx }) {
   }
 
   return h("div", { className: "relative flex h-full min-h-0 flex-col" },
-    h(ProjectSwitcher, { projects, slug: project, onPick: pickProject }),
+    h(ProjectSwitcher, { projects, slug: project, onPick: pickProject, onAdd: openAdd }),
 
     // pt-4 (not the symmetric py-2): the focus strip needs air under the app's header band,
     // where the project switcher is contributed — it read as part of that row.
@@ -1597,6 +1822,26 @@ function ProductPage({ ctx }) {
         onClose: closeDetail,
         loadBody: (ref) => ctx.rest(bodyPath(project, ref))
       })
+      : null,
+
+    // HP-56: the add form is a modal, not a second page; it is only reachable
+    // while at least one workspace exists (the empty state has its own picker).
+    addOpen && projects.length
+      ? h(Dialog, {
+        open: addOpen,
+        "data-testid": "add-workspace-dialog",
+        onOpenChange: (next) => { if (!next) closeAdd() }
+      },
+        h(DialogContent, { className: "p-4" },
+          h(DialogTitle, { className: "text-base font-semibold mb-3" }, "Add workspace"),
+          h(AddWorkspaceForm, {
+            id: newId, name: newName, path: openPath,
+            onId: setNewId, onName: setNewName, onPath: setOpenPath,
+            onSubmit: () => submitWorkspace(true),
+            onCancel: closeAdd,
+            opening, error: openError, errorCode: openErrorCode,
+            folderHint, onFolder: () => setFolderHint(true)
+          })))
       : null)
 }
 

@@ -1,5 +1,48 @@
 # Changelog
 
+## v1.0.1 — UNRELEASED
+
+Patch increment on `v1.0.0` (tag `v1.0.0`, commit `9a81149`). Fixes only in behaviour: the
+add-workspace control was built but unreachable. Feature **F15** records the control's scope; it
+adds no capability beyond what v1.0.0 claimed. This section is opened before the work lands.
+No version bump, merge or tag has been made — those are owner-visible and wait for the cut.
+
+### Fixes
+
+- **Planned, not landed — HP-56:** the workspace folder control existed only inside the
+  zero-workspace empty state (`desktop/plugin.js` `NoWorkspaceState`), so with any discovered
+  workspace the switcher offered no way to open a repository outside the search roots. The fix
+  surfaces the same read-only folder control in the header/menu with three inputs — id,
+  display name and path/URL (folder-picker icon) — and explicit loading and fail states.
+  Card: HP-56 (`product: F15 R26`, flips R26.1–R26.4). Commit: see `git log --grep=HP-56` on `main`.
+
+### In scope not yet landed
+
+- HP-56 — open a workspace by path while other workspaces exist. The Fixes line above is the
+  authoritative record once the change lands; this section is cleared at the cut.
+
+### Known issues at cut
+
+Not cut yet. Carried forward from v1.0.0 until the cut rewrites this section:
+
+- The current PRD is a `david` singleton (`docs/PRD.md`, `id: DOC9`) and is not indexed as a card;
+  `david show DOC9` returns `unresolved_ref`. The only `is_prd` card is the superseded DOC3.
+- The Acceptance deck has no rows: criteria are nested in requirement YAML and `david list --json`
+  returns no criterion items. This is outside the v1.0.1 scope.
+- Fourteen criteria on R17, R18, R20 and R25 are `waived` on REV1; 30 are `not_run`.
+- `AGENTS.md` is frozen; lines 14–16 still describe the removed tool surface and await owner
+  approval for a correction.
+
+### Notes
+
+- Branch shape follows `product-patching`: cut `release/v1.0` from tag `v1.0.0`, land the fix there,
+  tag `v1.0.1` on that commit, then merge forward into `development`. That branch rule is unproven
+  and awaits owner confirmation before any git action.
+- Release notes for a david repo are this `CHANGELOG.md` section only; no `release_notes` DOC is
+  created alongside it.
+- Requirement R26 (`docs/requirements/R26-open-a-workspace-from-the-page.yaml`, phase `v1.0.1`)
+  records the acceptance this patch flips. No `plugin.yaml` version bump until the cut.
+
 ## v1.0.0 — 2026-11-30
 
 **Pivot: `david` is the backend.** The product model is files in the repository (`docs/`, with
