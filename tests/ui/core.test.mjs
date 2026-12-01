@@ -538,3 +538,49 @@ test("workspaceRow normalises /workspaces into a /projects row", () => {
   assert.deepEqual(core.workspaceRow(null),
     { slug: "", name: "", root: "", active: false })
 })
+
+// ---------------------------------------------- add-workspace validation (HP-56)
+test("normalizeWorkspacePath accepts absolute paths and expands file:// to a path", () => {
+  assert.deepEqual(core.normalizeWorkspacePath("/repo/shop"), { path: "/repo/shop" })
+  assert.deepEqual(core.normalizeWorkspacePath("~/repo/shop"), { path: "~/repo/shop" })
+  assert.deepEqual(core.normalizeWorkspacePath("C:\\repo\\shop"), { path: "C:\\repo\\shop" })
+  assert.deepEqual(core.normalizeWorkspacePath("file:///repo/my%20shop"), { path: "/repo/my shop" })
+  assert.deepEqual(core.normalizeWorkspacePath("file://localhost/repo/shop"), { path: "/repo/shop" })
+  assert.deepEqual(core.normalizeWorkspacePath("  /repo/shop  "), { path: "/repo/shop" })
+})
+
+test("normalizeWorkspacePath refuses empty, relative and http(s) inputs with typed codes", () => {
+  assert.equal(core.normalizeWorkspacePath("").code, "missing_path")
+  assert.equal(core.normalizeWorkspacePath("repo/shop").code, "relative_path")
+  assert.equal(core.normalizeWorkspacePath("./repo").code, "relative_path")
+  assert.equal(core.normalizeWorkspacePath("https://github.com/a/b.git").code, "http_url")
+  assert.equal(core.normalizeWorkspacePath("http://example.com/repo").code, "http_url")
+  assert.match(core.normalizeWorkspacePath("https://github.com/a/b").error, /cloning would write to disk/)
+})
+
+test("validateWorkspace requires a non-empty unique id and a non-empty name", () => {
+  const projects = [{ slug: "shop", name: "Shop" }, { slug: "mobile", name: "Mobile" }]
+  assert.equal(core.validateWorkspace({ id: "", name: "X", path: "/tmp/x", projects }).code, "missing_id")
+  assert.equal(core.validateWorkspace({ id: "  ", name: "X", path: "/tmp/x", projects }).code, "missing_id")
+  assert.equal(core.validateWorkspace({ id: "SHOP", name: "X", path: "/tmp/x", projects }).code, "duplicate_id")
+  assert.equal(core.validateWorkspace({ id: "new", name: "", path: "/tmp/x", projects }).code, "missing_name")
+})
+
+test("validateWorkspace returns the three pointers only when every input is valid", () => {
+  const projects = [{ slug: "shop", name: "Shop" }]
+  assert.deepEqual(
+    core.validateWorkspace({ id: "  new-repo  ", name: "  New Repo ", path: "file:///tmp/new%20repo", projects }),
+    { id: "new-repo", name: "New Repo", path: "/tmp/new repo" })
+})
+
+test("validateWorkspace surfaces path errors even when id and name are valid", () => {
+  assert.equal(core.validateWorkspace({ id: "new", name: "New", path: "git@host:repo.git", projects: [] }).code,
+    "relative_path")
+})
+
+test("errorFix reads david's fix verb from an API error", () => {
+  assert.equal(core.errorFix({ body: { error: "no config", fix: "cd /repo && david init" } }),
+    "cd /repo && david init")
+  assert.equal(core.errorFix({ body: { error: "no config" } }), "")
+  assert.equal(core.errorFix(null), "")
+})

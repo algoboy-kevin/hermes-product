@@ -1,0 +1,29 @@
+id: R26
+title: Add a workspace from the Product page
+statement: Given the Product page is open with one or more discovered david workspaces, when the user opens the add-workspace control and supplies an id, a display name and a local path (or file:// URL), optionally choosing the path with a folder-picker icon, then the page validates the three inputs, opens the workspace read-only, adds it to the switcher under that id and display name, and selects it.
+rationale: Owner-reported defect against v1.0.0 (2026-12-01). HP-54 built the folder picker inside the zero-workspace empty state only; with any workspace discovered the picker is unreachable. The owner then ruled the control must carry three inputs (id, display name, path/URL), a folder-picker icon, and explicit loading and fail states. Patch increment v1.0.1, feature F15.
+priority: must
+phase: v1.0.1
+state: approved
+features:
+- F15
+needs: []
+blocked: false
+criteria:
+- id: R26.1
+  text: Given at least one david workspace is listed in the switcher, when the user opens the add-workspace control and supplies a non-empty unique id, a non-empty display name and an absolute local path (or a file:// URL normalized to that path), whether typed or chosen with the folder-picker icon, then a read-only GET opens that workspace, adds it to the switcher under the supplied id and display name, and selects it.
+  state: not_run
+  evidence_level: none
+- id: R26.2
+  text: Given the add-workspace control is open, when any input is missing or malformed, the id duplicates an existing workspace, the path has no .david/config.yaml, or the path cannot be read, then the submit is refused with an inline typed error (naming david init when the config is missing), the control stays open, and neither the switcher nor any repository changes.
+  state: not_run
+  evidence_level: none
+- id: R26.3
+  text: Given a valid submission, when the read-only GET is in flight, then a loading state is visible, the submit is disabled against double-submit, and the switcher is not changed until the response returns; on success the loading state clears and the new workspace is selected, on failure it clears and R26.2's error is shown.
+  state: not_run
+  evidence_level: none
+- id: R26.4
+  text: Given a workspace added by this control, when the page, the repository and git are inspected, then the id, display name and path remain UI pointers only; no product file, .david/config.yaml or git state was written, and an http(s) URL is refused with a typed error because opening it would require a clone.
+  state: not_run
+  evidence_level: none
+body: ''
