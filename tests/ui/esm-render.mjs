@@ -449,6 +449,15 @@ function fakeServer(options = {}) {
     failProjects: options.failProjects || "",
     failProjectsCode: options.failProjectsCode || "",
     duplicateSlug: options.duplicateSlug || "",
+    // HP-56: the read-only GET the add-workspace form calls.
+    workspace: options.workspace || { slug: "path-x", name: "Path X", root: "/repo/x", active: true },
+    workspaceError: options.workspaceError || "",
+    workspaceErrorCode: options.workspaceErrorCode || "",
+    workspaceFix: options.workspaceFix || "",
+    pendingWorkspace: Boolean(options.pendingWorkspace),
+    resolveWorkspace: null,
+    pathPointer: options.pathPointer || "",
+    storageWrites: [],
     decks: options.realDecks && REAL.lists
       ? { shop: { ...shopDeck(), doc: REAL.lists.doc }, mobile: mobileDeck() }
       : { shop: shopDeck(), mobile: mobileDeck() },
@@ -482,6 +491,21 @@ function fakeServer(options = {}) {
       if (path === "/projects") {
         if (state.failProjects) return Promise.reject(projectFailure())
         return Promise.resolve({ projects: state.projects })
+      }
+      if (path.startsWith("/workspaces")) {
+        if (state.pendingWorkspace) {
+          return new Promise((resolve) => { state.resolveWorkspace = () => resolve(state.workspace) })
+        }
+        if (state.workspaceError) {
+          return Promise.reject(Object.assign(new Error(state.workspaceError), {
+            body: {
+              error: state.workspaceError,
+              code: state.workspaceErrorCode,
+              fix: state.workspaceFix
+            }
+          }))
+        }
+        return Promise.resolve(state.workspace)
       }
       let found = /^\/project\/([^/]+)\/prd$/.exec(path)
       if (found) {
@@ -519,8 +543,16 @@ function fakeServer(options = {}) {
       return Promise.reject(new Error("no route " + method + " " + path))
     },
     storage: {
-      get: (key, fallback) => (key === "project" ? state.remembered : fallback),
-      set: (key, value) => { if (key === "project") state.remembered = value }
+      get: (key, fallback) => {
+        if (key === "project") return state.remembered
+        if (key === "workspacePath") return state.pathPointer || fallback
+        return fallback
+      },
+      set: (key, value) => {
+        state.storageWrites.push([key, value])
+        if (key === "project") state.remembered = value
+        if (key === "workspacePath") state.pathPointer = value
+      }
     }
   }
   return { ctx, state }
@@ -887,6 +919,10 @@ check(one("empty-state") !== undefined && text(one("empty-state")).includes("No 
   "no workspace shows an empty state that names david")
 check(one("new-project-empty") === undefined && writes().length === 0,
   "the page cannot create a workspace; david init does")
+check(one("add-workspace-button") === undefined,
+  "HP-56: with no workspaces the header Add control is hidden; the empty-state picker owns that case")
+check(one("workspace-open-error") === undefined && one("workspace-open-loading") === undefined,
+  "HP-56: a fresh empty state has no error and no loading")
 
 // =========================================================================== session D2
 // -- david missing: a plain-language banner, never an empty deck ----------------
@@ -1116,6 +1152,140 @@ for (const view of ["acceptance", "features", "specs"]) {
   check(kindBadges().length === 0 && byTestId("card-prd").length === 0,
     "kind badge: " + view + " cards carry none")
 }
+
+// =========================================================================== HP-56
+// -- the add-workspace control is reachable while workspaces already exist ------
+await open()
+check(byId("project-item").length === 2, "HP-56 fixture: two workspaces are listed")
+check(one("add-workspace-button") !== undefined,
+  "HP-56/R26.1: with two workspaces listed the header still offers Add workspace")
+check(one("add-workspace-form") === undefined, "HP-56: the form starts closed")
+await click("add-workspace-button", "open add workspace")
+check(one("add-workspace-dialog") !== undefined, "HP-56: the add form opens in a dialog")
+check(one("add-workspace-form") !== undefined, "HP-56: the form renders with workspaces present")
+check(byId("workspace-id-input").length === 1
+  && byId("workspace-name-input").length === 1
+  && byId("workspace-path-input").length === 1,
+  "HP-56/R26.1: the form has exactly three inputs — id, display name, path")
+check(one("workspace-folder-icon") !== undefined, "HP-56/R26.1: a folder icon sits beside the path field")
+check(/no folder picker/i.test(String(one("workspace-folder-icon").props.title || ""))
+  && /no folder picker/i.test(String(one("workspace-folder-icon").props["aria-label"] || "")),
+  "HP-56: the folder icon says this build has no native picker")
+check(one("workspace-open-error") === undefined && one("workspace-open-loading") === undefined,
+  "HP-56: a fresh form has neither an error nor a loading state")
+
+// the SDK exposes no folder-dialog helper: the icon focuses the path field instead
+await click("workspace-folder-icon", "use folder icon")
+check(one("workspace-folder-hint") !== undefined, "HP-56: the folder icon explains the fallback")
+check(one("workspace-path-input").props["data-focused"] === "1",
+  "HP-56: the folder icon focuses the path field (no hand-rolled dialog)")
+
+// happy path: file:// is normalised, the read-only GET runs, only pointers are stored
+await type("workspace-id-input", "new-repo")
+await type("workspace-name-input", "New Repo")
+await type("workspace-path-input", "file:///repo/x")
+await click("workspace-open-button", "submit add workspace")
+const workspaceGets = calls().filter((call) => call.path.startsWith("/workspaces"))
+check(workspaceGets.length === 1 && workspaceGets[0].path === "/workspaces?path=%2Frepo%2Fx",
+  "HP-56/R26.1: submit calls the read-only GET once with the normalised file:// path (got "
+  + JSON.stringify(workspaceGets.map((call) => call.path)) + ")")
+check(one("add-workspace-form") === undefined, "HP-56: the dialog closes on success")
+const addedItem = byId("project-item").find((node) => node.props["data-slug"] === "new-repo")
+check(addedItem !== undefined && text(addedItem).includes("New Repo"),
+  "HP-56/R26.1: the id and display name override the switcher label for this session")
+check(text(one("project-switcher")).includes("New Repo"), "HP-56: the added workspace is selected")
+check(byId("project-item").length === 3, "HP-56: the existing workspaces are still listed")
+check(serverState.pathPointer === "/repo/x", "HP-56/R26.4: the path pointer is persisted")
+check(serverState.storageWrites.every(([key]) => key === "project" || key === "workspacePath")
+  && serverState.storageWrites.some(([key]) => key === "workspacePath"),
+  "HP-56/R26.4: only UI pointer keys are written to storage")
+check(calls().every((call) => call.method === "GET"), "HP-56/R26.4: the add flow writes no product data")
+
+// -- R26.2: every fail state is typed, keeps the form open, changes nothing ------
+const addFailures = [
+  { label: "missing id", id: "", name: "X", path: "/repo/x", code: "missing_id" },
+  { label: "duplicate id", id: "SHOP", name: "X", path: "/repo/x", code: "duplicate_id" },
+  { label: "empty name", id: "new", name: "", path: "/repo/x", code: "missing_name" },
+  { label: "empty path", id: "new", name: "X", path: "", code: "missing_path" },
+  { label: "relative path", id: "new", name: "X", path: "repo/x", code: "relative_path" },
+  { label: "http(s) URL", id: "new", name: "X", path: "https://github.com/a/b", code: "http_url" }
+]
+for (const failure of addFailures) {
+  await open()
+  await click("add-workspace-button", "open form for " + failure.label)
+  await type("workspace-id-input", failure.id)
+  await type("workspace-name-input", failure.name)
+  await type("workspace-path-input", failure.path)
+  const itemCount = byId("project-item").length
+  const selected = serverState.remembered
+  await click("workspace-open-button", "submit " + failure.label)
+  const error = one("workspace-open-error")
+  check(error !== undefined, "HP-56/R26.2: " + failure.label + " shows an inline error")
+  check(error && error.props["data-code"] === failure.code,
+    "HP-56/R26.2: " + failure.label + " is typed as " + failure.code)
+  check(one("add-workspace-form") !== undefined,
+    "HP-56/R26.2: " + failure.label + " keeps the form open")
+  check(byId("project-item").length === itemCount && serverState.remembered === selected,
+    "HP-56/R26.2: " + failure.label + " adds and selects nothing")
+  check(calls().filter((call) => call.path.startsWith("/workspaces")).length === 0,
+    "HP-56/R26.2: " + failure.label + " fails before the GET")
+  check(serverState.storageWrites.length === 0,
+    "HP-56/R26.2: " + failure.label + " writes no pointers")
+  check(one("workspace-open-loading") === undefined,
+    "HP-56/R26.3: " + failure.label + " leaves no loading state behind")
+}
+
+// a missing .david/config.yaml is the backend's typed failure with david's fix verb
+await open({
+  workspaceError: "no .david/config.yaml in /repo/x",
+  workspaceErrorCode: "no_workspace",
+  workspaceFix: "cd /repo/x && david init"
+})
+await click("add-workspace-button", "open form for missing config")
+await type("workspace-id-input", "new-repo")
+await type("workspace-name-input", "New Repo")
+await type("workspace-path-input", "/repo/x")
+await click("workspace-open-button", "submit missing config")
+const configError = one("workspace-open-error")
+check(configError !== undefined && configError.props["data-code"] === "no_workspace",
+  "HP-56/R26.2: missing config is typed as no_workspace")
+check(configError && text(configError).includes("david init")
+  && text(configError).includes("cd /repo/x && david init"),
+  "HP-56/R26.2: missing config surfaces david's fix verbatim")
+check(one("add-workspace-form") !== undefined && one("workspace-open-loading") === undefined,
+  "HP-56/R26.2: missing config keeps the form open and clears loading")
+check(byId("project-item").length === 2 && serverState.remembered === "shop"
+  && serverState.pathPointer === "",
+  "HP-56/R26.2: missing config changes no workspace and stores no pointer")
+
+// -- R26.3: loading is visible, submit is disabled, the switcher waits ----------
+await open({ pendingWorkspace: true })
+await click("add-workspace-button", "open form for loading test")
+await type("workspace-id-input", "new-repo")
+await type("workspace-name-input", "New Repo")
+await type("workspace-path-input", "/repo/x")
+await click("workspace-open-button", "submit while GET is in flight")
+check(one("workspace-open-loading") !== undefined
+  && text(one("workspace-open-loading")).includes("Opening…"),
+  "HP-56/R26.3: a visible Opening… state is shown while the GET is in flight")
+check(one("workspace-open-loading").props.style.position === "absolute"
+  && one("workspace-open-loading").props.style.inset === 0,
+  "HP-56/R26.3: loading is a centered overlay over the form, not an inline top-left row")
+check(one("workspace-open-button").props.disabled === true,
+  "HP-56/R26.3: submit is disabled against a double-click")
+check(byId("project-item").length === 2 && serverState.remembered === "shop",
+  "HP-56/R26.3: the switcher is unchanged until the response resolves")
+const beforeDouble = calls().filter((call) => call.path.startsWith("/workspaces")).length
+await click("workspace-open-button", "double-click submit")
+check(calls().filter((call) => call.path.startsWith("/workspaces")).length === beforeDouble,
+  "HP-56/R26.3: a second submit while loading issues no extra GET")
+check(typeof serverState.resolveWorkspace === "function", "HP-56 harness: the GET is held open")
+serverState.resolveWorkspace()
+await settle()
+check(one("workspace-open-loading") === undefined && one("add-workspace-form") === undefined,
+  "HP-56/R26.3: loading clears and the dialog closes on success")
+check(byId("project-item").length === 3 && serverState.remembered === "new-repo",
+  "HP-56/R26.3: the switcher changes only after the response")
 
 // --------------------------------------------------------------------------- result
 console.log("checks: " + checks + ", failures: " + failures)
